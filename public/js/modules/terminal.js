@@ -225,11 +225,14 @@ export class ExploitTerminal {
       }
 
       case 'exfil':
+        if (this.app.tacticalFx) {
+          this.app.tacticalFx.openExfil(true);
+        }
         this.printSequence([
-          { delay: 100, text: '[EXFIL] Compressing target memory image -> ironclad_dump.tar.gz.enc', cls: 'term-cyan', sound: 'tick' },
-          { delay: 480, text: '[EXFIL] [██████░░░░░░░░░░░░░░]  31% · 14.2 MB/s · CHAFF ACTIVE', cls: 'term-dim' },
-          { delay: 900, text: '[EXFIL] [█████████████░░░░░░░]  68% · 19.8 MB/s · ZERO LOGS', cls: 'term-dim', sound: 'tick' },
-          { delay: 1360, text: '[EXFIL] [████████████████████] 100% · 412.6 MB SECURED AT WHITEHALL-SUB-01', cls: 'term-ok', sound: 'lock' },
+          { delay: 100, text: '[EXFIL] Compressing target memory image -> ironclad_ledger.enc', cls: 'term-cyan', sound: 'tick' },
+          { delay: 480, text: '[EXFIL] [██████░░░░░░░░░░░░░░]  31% · 41.2 MB/s · CHAFF ACTIVE', cls: 'term-dim' },
+          { delay: 900, text: '[EXFIL] [█████████████░░░░░░░]  68% · 48.6 MB/s · ZERO LOGS', cls: 'term-dim', sound: 'tick' },
+          { delay: 1360, text: '[EXFIL] [████████████████████] 100% · 142.8 MB SECURED AT WHITEHALL-SUB-01', cls: 'term-ok', sound: 'lock' },
           { delay: 1580, text: '[CLEAN] Remote syslog truncated. Ephemeral sockets destroyed.', cls: 'term-ok' }
         ]);
         break;

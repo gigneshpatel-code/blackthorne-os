@@ -98,6 +98,15 @@ export class SigintMap {
       }
     });
 
+    this.canvas.addEventListener('mousemove', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.hoverPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    });
+
+    this.canvas.addEventListener('mouseleave', () => {
+      this.hoverPt = null;
+    });
+
     window.addEventListener('resize', () => this.resize());
   }
 
@@ -127,6 +136,25 @@ export class SigintMap {
     const x = ((lon - minLon) / (maxLon - minLon)) * w;
     const y = ((maxLat - lat) / (maxLat - minLat)) * h;
     return { x, y };
+  }
+
+  unproject(x, y) {
+    const w = this.canvas.width || 1;
+    const h = this.canvas.height || 1;
+    if (this.mode === 'europe') {
+      const minLon = -28, maxLon = 48;
+      const minLat = 32, maxLat = 71;
+      return {
+        lon: minLon + (x / w) * (maxLon - minLon),
+        lat: maxLat - (y / h) * (maxLat - minLat)
+      };
+    }
+    const minLon = -170, maxLon = 175;
+    const minLat = -58, maxLat = 82;
+    return {
+      lon: minLon + (x / w) * (maxLon - minLon),
+      lat: maxLat - (y / h) * (maxLat - minLat)
+    };
   }
 
   getNode(id) {
@@ -330,6 +358,42 @@ export class SigintMap {
         ctx.fillStyle = isTarget ? '#f25950' : isHop ? '#ffbf4d' : 'rgba(217, 212, 199, 0.72)';
         ctx.fillText(node.id, pt.x + ox, pt.y + oy);
       });
+
+      // Live Mouse-Tracked Lat/Lon Crosshair Hairlines
+      if (this.hoverPt) {
+        const { x: mx, y: my } = this.hoverPt;
+        const { lon, lat } = this.unproject(mx, my);
+        const latStr = `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}`;
+        const lonStr = `${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 191, 77, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, my); ctx.lineTo(w, my);
+        ctx.moveTo(mx, 0); ctx.lineTo(mx, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center lock box around cursor
+        ctx.strokeStyle = 'rgba(255, 191, 77, 0.8)';
+        ctx.strokeRect(mx - 8, my - 8, 16, 16);
+
+        // Floating coordinate tag (flip side near right/top edge)
+        const tag = `${latStr}  ${lonStr}`;
+        ctx.font = '600 9px "IBM Plex Mono", monospace';
+        const tw = ctx.measureText(tag).width + 10;
+        const tx = mx + tw + 16 > w ? mx - tw - 12 : mx + 12;
+        const ty = my - 24 < 6 ? my + 12 : my - 24;
+        ctx.fillStyle = 'rgba(9, 11, 13, 0.9)';
+        ctx.fillRect(tx, ty, tw, 16);
+        ctx.strokeStyle = 'rgba(229, 164, 53, 0.65)';
+        ctx.strokeRect(tx, ty, tw, 16);
+        ctx.fillStyle = '#ffbf4d';
+        ctx.fillText(tag, tx + 5, ty + 11);
+        ctx.restore();
+      }
 
       this.pulseT = (this.pulseT + 0.0085) % 1;
       this.radarAngle = (this.radarAngle + 0.045) % (Math.PI * 2);

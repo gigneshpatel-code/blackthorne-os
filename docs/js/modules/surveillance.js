@@ -51,10 +51,32 @@ export class SurveillanceDeck {
       });
     });
 
+    this.hoverCam = null;
+    this.hoverPt = null;
+
     document.querySelectorAll('.cctv-cell').forEach((cell) => {
+      const idx = Number(cell.dataset.cam);
+      const canvas = this.canvases[idx];
+
+      cell.addEventListener('mousemove', (e) => {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        this.hoverCam = idx;
+        this.hoverPt = {
+          x: ((e.clientX - rect.left) / (rect.width || 1)) * canvas.width,
+          y: ((e.clientY - rect.top) / (rect.height || 1)) * canvas.height
+        };
+      });
+
+      cell.addEventListener('mouseleave', () => {
+        if (this.hoverCam === idx) {
+          this.hoverCam = null;
+          this.hoverPt = null;
+        }
+      });
+
       cell.addEventListener('click', () => {
         audio.keyClick();
-        const idx = Number(cell.dataset.cam);
         if (this.focusedCam === idx) {
           this.focusedCam = null;
           this.gridEl.classList.remove('single-cam');
@@ -211,6 +233,71 @@ export class SurveillanceDeck {
     ctx.fillStyle = pal.hud;
     ctx.font = '500 9px "IBM Plex Mono", monospace';
     ctx.fillText(`TC ${tc}  |  OPTICS: ${this.opticsMode.toUpperCase()}  |  LOCK: ACTIVE`, 8, h - 6);
+
+    // Interactive 2.0x Optical Magnification Loupe following cursor
+    if (this.hoverCam === idx && this.hoverPt) {
+      const lx = Math.max(26, Math.min(w - 26, this.hoverPt.x));
+      const ly = Math.max(26, Math.min(h - 26, this.hoverPt.y));
+      const r = 34;
+      const srcHalf = r / 2; // 2.0x optical magnification
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+      ctx.drawImage(
+        canvas,
+        lx - srcHalf, ly - srcHalf, srcHalf * 2, srcHalf * 2,
+        lx - r, ly - r, r * 2, r * 2
+      );
+
+      // Subtle green/amber optical tint inside lens
+      ctx.fillStyle = 'rgba(229, 164, 53, 0.06)';
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+
+      // Precision lens crosshairs
+      ctx.strokeStyle = 'rgba(255, 191, 77, 0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lx - r, ly); ctx.lineTo(lx - 7, ly);
+      ctx.moveTo(lx + 7, ly); ctx.lineTo(lx + r, ly);
+      ctx.moveTo(lx, ly - r); ctx.lineTo(lx, ly - 7);
+      ctx.moveTo(lx, ly + 7); ctx.lineTo(lx, ly + r);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer lens bezel ring + rangefinder ticks
+      ctx.save();
+      ctx.strokeStyle = '#ffbf4d';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(242, 89, 80, 0.85)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 4, -0.5, 0.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 4, Math.PI - 0.5, Math.PI + 0.5);
+      ctx.stroke();
+
+      // MAG 2.0x tag
+      const tagX = lx + r + 6 > w - 58 ? lx - r - 56 : lx + r + 6;
+      const tagY = Math.max(14, ly - 6);
+      ctx.fillStyle = 'rgba(8, 10, 11, 0.88)';
+      ctx.fillRect(tagX, tagY, 52, 13);
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.7)';
+      ctx.strokeRect(tagX, tagY, 52, 13);
+      ctx.fillStyle = '#ffbf4d';
+      ctx.font = '700 8px "IBM Plex Mono", monospace';
+      ctx.fillText('MAG 2.0X', tagX + 5, tagY + 9.5);
+      ctx.restore();
+    }
   }
 
   renderAudioWave() {

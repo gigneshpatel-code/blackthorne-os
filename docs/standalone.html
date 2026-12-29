@@ -1838,23 +1838,357 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
 @media (max-width: 1440px) {
   .topbar-center .telemetry-mini { display: none; }
   .os-brand-ver { display: none; }
+  .topbar-operator { display: none; }
 }
 @media (max-width: 1200px) {
   .os-dock { width: 146px; }
-  .topbar-operator { display: none; }
   .login-card { grid-template-columns: 270px 1fr; }
 }
 
+/* ==========================================================================
+   CLOSE-UP REALISM: TACTICAL RETICLE CURSOR & CLICK-LOCK RIPPLE
+   ========================================================================== */
+html, body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M13 2v6M13 18v6M2 13h6M18 13h6' stroke='%23e5a435' stroke-width='1.4'/%3E%3Ccircle cx='13' cy='13' r='4.2' fill='none' stroke='%23ffbf4d' stroke-width='1.2'/%3E%3Ccircle cx='13' cy='13' r='1.1' fill='%23ffbf4d'/%3E%3C/svg%3E") 13 13, crosshair;
+}
+
+button, a, select, input[type="range"],
+.dock-btn, .dock-action, .mini-btn, .icon-btn, .btn-tac,
+.fw-node, .dossier-item, .redacted, .cctv-cell, .node-card, .pkt-row, .exfil-file {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 10V4h6M18 4h6v6M24 18v6h-6M10 24H4v-6' fill='none' stroke='%23ffbf4d' stroke-width='1.6'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f25950'/%3E%3C/svg%3E") 14 14, pointer !important;
+}
+
+input[type="text"], input[type="password"] {
+  cursor: text;
+}
+
+.click-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border: 1.5px solid var(--amber-hi);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  animation: tactical-ping 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.click-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(242, 89, 80, 0.85);
+  border-radius: 50%;
+}
+@keyframes tactical-ping {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+/* ==========================================================================
+   STAGE 0: UK MOD TEMPEST HARDENED BOOTLOADER
+   ========================================================================== */
+#stage-boot {
+  background: #070809;
+  justify-content: center;
+  align-items: center;
+}
+.boot-shell {
+  width: min(760px, 92vw);
+  border: 1px solid var(--border-amber);
+  background: #0b0d0e;
+  padding: 20px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+.boot-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-dim);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+}
+.boot-log {
+  min-height: 175px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--bone);
+  margin-bottom: 14px;
+}
+.boot-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.boot-tag-ok { color: var(--olive); font-weight: 700; }
+.boot-tag-amber { color: var(--amber-hi); font-weight: 700; }
+.boot-foot {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   BOTTOM HARDWARE TELEMETRY BEZEL
+   ========================================================================== */
+.os-bezel {
+  height: 24px;
+  background: #0a0c0d;
+  border-top: 1px solid var(--border-amber);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bezel-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bezel-group strong {
+  color: var(--amber);
+  font-weight: 600;
+}
+.bezel-group .ok {
+  color: var(--olive);
+  font-weight: 600;
+}
+#bezel-sparkline {
+  display: block;
+  background: #070809;
+  border: 1px solid var(--border-dim);
+}
+
+/* Pulsing Comms Pill */
+.btn-comms {
+  color: var(--amber-hi);
+  background: rgba(229, 164, 53, 0.16);
+  border-color: var(--amber-hi);
+  cursor: pointer;
+}
+.btn-comms.has-unread {
+  animation: comms-glow 1.3s ease-in-out infinite alternate;
+}
+.btn-comms.read {
+  color: var(--ash);
+  background: transparent;
+  border-color: var(--border-mid);
+  animation: none;
+}
+@keyframes comms-glow {
+  from { box-shadow: 0 0 2px rgba(229, 164, 53, 0.25); }
+  to { box-shadow: 0 0 12px rgba(255, 191, 77, 0.65); }
+}
+
+/* ==========================================================================
+   WHITEHALL ENCRYPTED DISPATCH MODAL
+   ========================================================================== */
+.dispatch-box {
+  width: min(650px, 93vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--amber-hi);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88);
+}
+.dispatch-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+  padding: 12px 18px;
+  background: #0d1012;
+  border-bottom: 1px solid var(--border-dim);
+  font-size: 10px;
+  color: var(--ash);
+}
+.dispatch-meta strong {
+  color: var(--bone);
+}
+.dispatch-body {
+  padding: 18px 20px;
+  min-height: 150px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--bone);
+  background: #0b0d0e;
+  border-bottom: 1px solid var(--border-dim);
+  white-space: pre-wrap;
+}
+.dispatch-body.burning {
+  color: var(--crimson-hi);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.dispatch-body.purged {
+  color: var(--olive);
+  text-align: center;
+  padding-top: 56px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+.dispatch-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--bg-elevated);
+}
+
+/* ==========================================================================
+   EXFILTRATION & SECTOR DECRYPTOR MODAL
+   ========================================================================== */
+.exfil-box {
+  width: min(820px, 94vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--amber);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88);
+}
+.exfil-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: 310px;
+}
+.exfil-tree-col {
+  border-right: 1px solid var(--border-dim);
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+.exfil-file-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  flex: 1;
+}
+.exfil-file {
+  padding: 8px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exfil-file:hover { border-color: var(--amber-dim); }
+.exfil-file.selected {
+  border-color: var(--amber-hi);
+  background: var(--amber-wash);
+}
+.exfil-file.done {
+  border-color: var(--olive);
+  background: var(--olive-wash);
+}
+.ef-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--bone);
+}
+.ef-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ash);
+}
+
+.exfil-sector-col {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0d0f11;
+}
+.sector-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  padding: 8px;
+  background: #08090a;
+  border: 1px solid var(--border-dim);
+}
+.sector-block {
+  height: 16px;
+  background: #181c1f;
+  border: 1px solid #262b2f;
+  transition: background 0.12s, border-color 0.12s;
+}
+.sector-block.reading {
+  background: var(--amber-hi);
+  border-color: #ffe3a3;
+}
+.sector-block.verified {
+  background: var(--olive);
+  border-color: #8fd18b;
+}
+.exfil-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 10px;
+}
+.exfil-stat {
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+}
+.exfil-stat span { display: block; font-size: 8.5px; color: var(--ash); letter-spacing: 0.12em; }
+.exfil-stat strong { color: var(--amber-hi); font-size: 11px; }
+.exfil-hash {
+  padding: 7px 9px;
+  background: #090b0c;
+  border: 1px solid var(--border-dim);
+  font-size: 9.5px;
+  color: var(--olive);
+  word-break: break-all;
+}
+.exfil-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+
+
 </style>
 </head>
-<body class="stage-uplink">
+<body class="stage-boot">
   <div class="crt-overlay" aria-hidden="true"></div>
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <!-- =========================================================
+       STAGE 0: UK MOD TEMPEST HARDENED KERNEL BOOT (1.5s)
+       ========================================================= -->
+  <section id="stage-boot" class="stage active" aria-label="TEMPEST Hardened Kernel Boot">
+    <div class="boot-shell">
+      <div class="boot-top">
+        <span>HM GOVERNMENT // MOD-SOD HARDENED UEFI BOOTLOADER v4.7.2</span>
+        <span>ASSET: BT-0944-TEMPEST-A</span>
+      </div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-bar-wrap">
+        <div class="progress-track"><div class="progress-fill" id="boot-progress-bar"></div></div>
+        <div class="boot-foot">
+          <span id="boot-status">VERIFYING HARDWARE ROOT OF TRUST...</span>
+          <span class="mono-num" id="boot-pct">0%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        STAGE 1: ENCRYPTED PRIVATE CONNECTION HANDSHAKE
        ========================================================= -->
-  <section id="stage-uplink" class="stage active" aria-label="Encrypted Private Connection Handshake">
+  <section id="stage-uplink" class="stage" aria-label="Encrypted Private Connection Handshake">
     <div class="classification-strip">
       <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
       <span>HM GOVERNMENT — SECRET OPERATIONS DEPARTMENT</span>
@@ -2133,6 +2467,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
       </div>
 
       <div class="topbar-right">
+        <button id="btn-comms" class="topbar-pill btn-comms has-unread" type="button" title="Encrypted Whitehall Dispatch (Alt+C)">COMMS [1]</button>
         <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
         <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
         <div class="topbar-controls">
@@ -2186,6 +2521,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
         <div class="dock-section-label">QUICK ACTIONS</div>
         <button class="dock-action" id="btn-quick-breach" type="button">&#9656; LAUNCH BREACH</button>
         <button class="dock-action" id="btn-quick-trace" type="button">&#9678; TRACE TARGET</button>
+        <button class="dock-action" id="btn-quick-exfil" type="button">&#9662; EXFIL / DECRYPT</button>
         <button class="dock-action dock-action-danger" id="btn-quick-alert" type="button">&#9888; FLASH INTERCEPT</button>
 
         <div class="dock-footer">
@@ -2405,10 +2741,89 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
         </section>
       </main>
     </div>
+
+    <!-- Bottom Hardware Telemetry Bezel -->
+    <footer class="os-bezel" aria-label="Hardware Telemetry Bezel">
+      <div class="bezel-group">
+        <span>SAT: <strong id="bezel-sat" class="mono-num">SKYNET-5D AZ:142.4° EL:31.8°</strong></span>
+        <span class="dim">|</span>
+        <span>TEMPEST: <span class="ok">0.00 dBµV</span></span>
+        <span class="dim">|</span>
+        <span>TPM 2.0: <span class="ok">SEALED</span></span>
+      </div>
+      <div class="bezel-group">
+        <canvas id="bezel-sparkline" width="94" height="14"></canvas>
+        <span>KEY ROTATE: <strong id="bezel-key-timer" class="mono-num">00:59</strong></span>
+      </div>
+      <div class="bezel-group">
+        <span>MEM: <span class="ok">SHA3-512 OK</span></span>
+        <span class="dim">|</span>
+        <span>PTR: <strong id="bezel-cursor-xy" class="mono-num">X:0640 Y:0360</strong></span>
+      </div>
+    </footer>
   </section>
 
   <!-- =========================================================
-       PRIORITY FLASH INTERCEPT OVERLAY (F4)
+       WHITEHALL ENCRYPTED DISPATCH MODAL (Alt+C)
+       ========================================================= -->
+  <div id="dispatch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dispatch-box">
+      <div class="panel-head">
+        <span>PRIORITY DISPATCH // HM GOVERNMENT — WHITEHALL DIRECTORATE</span>
+        <span class="badge badge-crimson">EYES ONLY · BURN AFTER READING</span>
+      </div>
+      <div class="dispatch-meta">
+        <div>FROM: <strong>DIR. A. CALDWELL (CABINET OFFICE ANNEX)</strong></div>
+        <div>TO: <strong>GAMBIT [COMPARTMENT OMEGA-4]</strong></div>
+        <div>CIPHER: <strong>STRAP-3 // ONE-TIME PAD #8841</strong></div>
+        <div>REF: <strong>WARRANT BT-440 // OP IRONCLAD</strong></div>
+      </div>
+      <div class="dispatch-body" id="dispatch-body"></div>
+      <div class="dispatch-actions">
+        <button id="btn-dispatch-burn" class="btn-tac btn-primary" type="button">ACKNOWLEDGE &amp; BURN (ZERO-WIPE)</button>
+        <button id="btn-dispatch-close" class="btn-tac btn-ghost" type="button">DEFER [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LIVE FILE EXFILTRATION & SECTOR DECRYPTOR MODAL (Alt+X)
+       ========================================================= -->
+  <div id="exfil-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="exfil-box">
+      <div class="panel-head">
+        <span>BLACKTHORNE // ENCRYPTED EXFILTRATION &amp; SECTOR DECRYPTOR</span>
+        <button id="btn-exfil-close" class="mini-btn" type="button">CLOSE [ESC]</button>
+      </div>
+      <div class="exfil-grid">
+        <div class="exfil-tree-col">
+          <div class="sub-head">REMOTE MOUNT // /mnt/ironclad_vault</div>
+          <div class="exfil-file-list" id="exfil-file-list"></div>
+        </div>
+        <div class="exfil-sector-col">
+          <div class="sub-head">
+            <span id="exfil-active-file">SECTOR MAP // ironclad_ledger.enc</span>
+            <span id="exfil-pct" class="mono-num">0%</span>
+          </div>
+          <div class="sector-grid" id="exfil-sector-grid"></div>
+          <div class="progress-track"><div class="progress-fill" id="exfil-progress-bar"></div></div>
+          <div class="exfil-telemetry">
+            <div class="exfil-stat"><span>TRANSFER RATE</span><strong id="exfil-rate" class="mono-num">0.0 MB/s</strong></div>
+            <div class="exfil-stat"><span>CIPHER LAYER</span><strong>AES-256-GCM</strong></div>
+            <div class="exfil-stat"><span>DESTINATION</span><strong>WHITEHALL-SUB-01</strong></div>
+          </div>
+          <div class="exfil-hash" id="exfil-hash">SHA-256: [ STANDBY — SELECT VOLUME &amp; INITIATE EXFILTRATION ]</div>
+          <div class="exfil-actions">
+            <button id="btn-exfil-start" class="btn-tac btn-primary" type="button">INITIATE EXFILTRATION</button>
+            <button id="btn-exfil-purge" class="btn-tac btn-ghost" type="button">PURGE LOCAL CACHE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PRIORITY FLASH INTERCEPT OVERLAY (Alt+A)
        ========================================================= -->
   <div id="flash-alert-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
     <div class="flash-alert-box">
@@ -2444,9 +2859,11 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
           <ul class="hotkey-list">
             <li><kbd>Alt+H</kbd> — Toggle Operator Reference Manual</li>
             <li><kbd>Alt+M</kbd> — Toggle <strong>Staged Payload Macro</strong> (executes queued clearance &amp; exploit inputs per keystroke)</li>
+            <li><kbd>Alt+C</kbd> — Open / Re-arm <strong>Whitehall Encrypted Dispatch</strong></li>
+            <li><kbd>Alt+X</kbd> — Open <strong>Exfiltration &amp; Sector Decryptor</strong></li>
             <li><kbd>Alt+A</kbd> — Raise <strong>FLASH Counter-Intrusion Interrupt</strong></li>
-            <li><kbd>Alt+J</kbd> — Fast-Mount Desktop Environment (Bypass Handshake)</li>
-            <li><kbd>Alt+R</kbd> — Drop Circuit &amp; Re-initialise Private Uplink</li>
+            <li><kbd>Alt+J</kbd> — Fast-Mount Desktop Environment (Bypass Boot/Login)</li>
+            <li><kbd>Alt+R</kbd> — Drop Circuit &amp; Re-initialise Boot + Private Uplink</li>
             <li><kbd>Alt+Enter</kbd> — Toggle Full-Viewport Display Mode</li>
             <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch Tactical Workspaces</li>
             <li><kbd>Alt+S</kbd> — Toggle Acoustic Feedback</li>
@@ -3363,11 +3780,14 @@ class ExploitTerminal {
       }
 
       case 'exfil':
+        if (this.app.tacticalFx) {
+          this.app.tacticalFx.openExfil(true);
+        }
         this.printSequence([
-          { delay: 100, text: '[EXFIL] Compressing target memory image -> ironclad_dump.tar.gz.enc', cls: 'term-cyan', sound: 'tick' },
-          { delay: 480, text: '[EXFIL] [██████░░░░░░░░░░░░░░]  31% · 14.2 MB/s · CHAFF ACTIVE', cls: 'term-dim' },
-          { delay: 900, text: '[EXFIL] [█████████████░░░░░░░]  68% · 19.8 MB/s · ZERO LOGS', cls: 'term-dim', sound: 'tick' },
-          { delay: 1360, text: '[EXFIL] [████████████████████] 100% · 412.6 MB SECURED AT WHITEHALL-SUB-01', cls: 'term-ok', sound: 'lock' },
+          { delay: 100, text: '[EXFIL] Compressing target memory image -> ironclad_ledger.enc', cls: 'term-cyan', sound: 'tick' },
+          { delay: 480, text: '[EXFIL] [██████░░░░░░░░░░░░░░]  31% · 41.2 MB/s · CHAFF ACTIVE', cls: 'term-dim' },
+          { delay: 900, text: '[EXFIL] [█████████████░░░░░░░]  68% · 48.6 MB/s · ZERO LOGS', cls: 'term-dim', sound: 'tick' },
+          { delay: 1360, text: '[EXFIL] [████████████████████] 100% · 142.8 MB SECURED AT WHITEHALL-SUB-01', cls: 'term-ok', sound: 'lock' },
           { delay: 1580, text: '[CLEAN] Remote syslog truncated. Ephemeral sockets destroyed.', cls: 'term-ok' }
         ]);
         break;
@@ -3512,6 +3932,15 @@ class SigintMap {
       }
     });
 
+    this.canvas.addEventListener('mousemove', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.hoverPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    });
+
+    this.canvas.addEventListener('mouseleave', () => {
+      this.hoverPt = null;
+    });
+
     window.addEventListener('resize', () => this.resize());
   }
 
@@ -3541,6 +3970,25 @@ class SigintMap {
     const x = ((lon - minLon) / (maxLon - minLon)) * w;
     const y = ((maxLat - lat) / (maxLat - minLat)) * h;
     return { x, y };
+  }
+
+  unproject(x, y) {
+    const w = this.canvas.width || 1;
+    const h = this.canvas.height || 1;
+    if (this.mode === 'europe') {
+      const minLon = -28, maxLon = 48;
+      const minLat = 32, maxLat = 71;
+      return {
+        lon: minLon + (x / w) * (maxLon - minLon),
+        lat: maxLat - (y / h) * (maxLat - minLat)
+      };
+    }
+    const minLon = -170, maxLon = 175;
+    const minLat = -58, maxLat = 82;
+    return {
+      lon: minLon + (x / w) * (maxLon - minLon),
+      lat: maxLat - (y / h) * (maxLat - minLat)
+    };
   }
 
   getNode(id) {
@@ -3744,6 +4192,42 @@ class SigintMap {
         ctx.fillStyle = isTarget ? '#f25950' : isHop ? '#ffbf4d' : 'rgba(217, 212, 199, 0.72)';
         ctx.fillText(node.id, pt.x + ox, pt.y + oy);
       });
+
+      // Live Mouse-Tracked Lat/Lon Crosshair Hairlines
+      if (this.hoverPt) {
+        const { x: mx, y: my } = this.hoverPt;
+        const { lon, lat } = this.unproject(mx, my);
+        const latStr = `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}`;
+        const lonStr = `${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 191, 77, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, my); ctx.lineTo(w, my);
+        ctx.moveTo(mx, 0); ctx.lineTo(mx, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center lock box around cursor
+        ctx.strokeStyle = 'rgba(255, 191, 77, 0.8)';
+        ctx.strokeRect(mx - 8, my - 8, 16, 16);
+
+        // Floating coordinate tag (flip side near right/top edge)
+        const tag = `${latStr}  ${lonStr}`;
+        ctx.font = '600 9px "IBM Plex Mono", monospace';
+        const tw = ctx.measureText(tag).width + 10;
+        const tx = mx + tw + 16 > w ? mx - tw - 12 : mx + 12;
+        const ty = my - 24 < 6 ? my + 12 : my - 24;
+        ctx.fillStyle = 'rgba(9, 11, 13, 0.9)';
+        ctx.fillRect(tx, ty, tw, 16);
+        ctx.strokeStyle = 'rgba(229, 164, 53, 0.65)';
+        ctx.strokeRect(tx, ty, tw, 16);
+        ctx.fillStyle = '#ffbf4d';
+        ctx.fillText(tag, tx + 5, ty + 11);
+        ctx.restore();
+      }
 
       this.pulseT = (this.pulseT + 0.0085) % 1;
       this.radarAngle = (this.radarAngle + 0.045) % (Math.PI * 2);
@@ -4257,10 +4741,32 @@ class SurveillanceDeck {
       });
     });
 
+    this.hoverCam = null;
+    this.hoverPt = null;
+
     document.querySelectorAll('.cctv-cell').forEach((cell) => {
+      const idx = Number(cell.dataset.cam);
+      const canvas = this.canvases[idx];
+
+      cell.addEventListener('mousemove', (e) => {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        this.hoverCam = idx;
+        this.hoverPt = {
+          x: ((e.clientX - rect.left) / (rect.width || 1)) * canvas.width,
+          y: ((e.clientY - rect.top) / (rect.height || 1)) * canvas.height
+        };
+      });
+
+      cell.addEventListener('mouseleave', () => {
+        if (this.hoverCam === idx) {
+          this.hoverCam = null;
+          this.hoverPt = null;
+        }
+      });
+
       cell.addEventListener('click', () => {
         audio.keyClick();
-        const idx = Number(cell.dataset.cam);
         if (this.focusedCam === idx) {
           this.focusedCam = null;
           this.gridEl.classList.remove('single-cam');
@@ -4417,6 +4923,71 @@ class SurveillanceDeck {
     ctx.fillStyle = pal.hud;
     ctx.font = '500 9px "IBM Plex Mono", monospace';
     ctx.fillText(`TC ${tc}  |  OPTICS: ${this.opticsMode.toUpperCase()}  |  LOCK: ACTIVE`, 8, h - 6);
+
+    // Interactive 2.0x Optical Magnification Loupe following cursor
+    if (this.hoverCam === idx && this.hoverPt) {
+      const lx = Math.max(26, Math.min(w - 26, this.hoverPt.x));
+      const ly = Math.max(26, Math.min(h - 26, this.hoverPt.y));
+      const r = 34;
+      const srcHalf = r / 2; // 2.0x optical magnification
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+      ctx.drawImage(
+        canvas,
+        lx - srcHalf, ly - srcHalf, srcHalf * 2, srcHalf * 2,
+        lx - r, ly - r, r * 2, r * 2
+      );
+
+      // Subtle green/amber optical tint inside lens
+      ctx.fillStyle = 'rgba(229, 164, 53, 0.06)';
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+
+      // Precision lens crosshairs
+      ctx.strokeStyle = 'rgba(255, 191, 77, 0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lx - r, ly); ctx.lineTo(lx - 7, ly);
+      ctx.moveTo(lx + 7, ly); ctx.lineTo(lx + r, ly);
+      ctx.moveTo(lx, ly - r); ctx.lineTo(lx, ly - 7);
+      ctx.moveTo(lx, ly + 7); ctx.lineTo(lx, ly + r);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer lens bezel ring + rangefinder ticks
+      ctx.save();
+      ctx.strokeStyle = '#ffbf4d';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(242, 89, 80, 0.85)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 4, -0.5, 0.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 4, Math.PI - 0.5, Math.PI + 0.5);
+      ctx.stroke();
+
+      // MAG 2.0x tag
+      const tagX = lx + r + 6 > w - 58 ? lx - r - 56 : lx + r + 6;
+      const tagY = Math.max(14, ly - 6);
+      ctx.fillStyle = 'rgba(8, 10, 11, 0.88)';
+      ctx.fillRect(tagX, tagY, 52, 13);
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.7)';
+      ctx.strokeRect(tagX, tagY, 52, 13);
+      ctx.fillStyle = '#ffbf4d';
+      ctx.font = '700 8px "IBM Plex Mono", monospace';
+      ctx.fillText('MAG 2.0X', tagX + 5, tagY + 9.5);
+      ctx.restore();
+    }
   }
 
   renderAudioWave() {
@@ -4493,6 +5064,462 @@ class SurveillanceDeck {
 }
 
 
+// === js/modules/tactical-fx.js ===
+/**
+ * BLACKTHORNE OS — Tactical Close-Up Realism Subsystems
+ * - Stage 0: Rapid 1.5s UK MoD TEMPEST Kernel Boot
+ * - Global Click-Lock Ripple + Mouse XY Telemetry
+ * - Bottom Hardware Telemetry Bezel (SKYNET-5D ephemeris, sparkline, key-rotate timer)
+ * - Whitehall Encrypted Dispatch Modal with cryptographic zero-overwrite burn animation
+ * - Live File Exfiltration & 64-Sector Decryptor Modal
+ */
+
+
+const BOOT_LINES = [
+  { delay: 90, pct: 16, text: 'BIOS POST // UKG-MOD HARDENED MOTHERBOARD REV 4.7', tag: '[ OK ]', ok: true },
+  { delay: 290, pct: 34, text: 'TPM 2.0 HARDWARE ROOT OF TRUST ATTESTATION', tag: '[ SEALED ]', ok: true },
+  { delay: 510, pct: 52, text: 'TEMPEST CLASS-A EMISSIONS SHIELDING MATRIX', tag: '[ 0.00 dBµV ]', ok: true },
+  { delay: 730, pct: 70, text: 'CRYPTO SMARTCARD READER // SLOT A TOKEN', tag: '[ DETECTED ]', amber: true },
+  { delay: 960, pct: 86, text: 'MOUNTING VOLATILE ZERO-TRACE RAMDISK (64 GB)', tag: '[ ENCRYPTED ]', ok: true },
+  { delay: 1180, pct: 100, text: 'KERNEL 6.11.4-MOD LOADED -> HANDOFF PRIVATE GATEWAY', tag: '[ READY ]', amber: true }
+];
+
+const DISPATCH_PLAINTEXT = `GAMBIT —
+
+MI5 Box 500 remains blind to the Canary Wharf handoff. Maintain radio silence outside Blackthorne circuit.
+
+1. Confirm Sokolov biometric lock on CAM-02 (Garage Sub-Level B2).
+2. Extract and decrypt /mnt/ironclad_vault/ironclad_ledger.enc before 03:30 Zulu.
+3. Cross-reference Hargreaves badge log against Whitehall Annex perimeter.
+
+Authorisation stands under Warrant BT-440. Burn this dispatch immediately upon receipt.
+
+— CALDWELL // DIRECTORATE`;
+
+const EXFIL_FILES = [
+  {
+    name: 'ironclad_ledger.enc',
+    size: '142.8 MB',
+    type: 'AES-256-GCM',
+    hash: '9F84A2C10B77E34109D2CC8410F9A12E77C40B19E82D110A4F92C0018E7A22B4'
+  },
+  {
+    name: 'swift_routing_keys.bin',
+    size: '18.4 MB',
+    type: 'HSM-WRAP',
+    hash: '4B109C82E711F024A8390C11D47E2A9B6610C8F2001D4E9A7712B0F4C8319D02'
+  },
+  {
+    name: 'whitehall_leak_audit.db',
+    size: '84.2 MB',
+    type: 'SQLITE-ENC',
+    hash: 'C72100F8E4B2991A0D84C3128F90E114A22B7D90E4C118F7A3309B12E6C4018F'
+  },
+  {
+    name: 'vanguard_uplink_certs.pem',
+    size: '4.6 MB',
+    type: 'GOST-R-X509',
+    hash: '2A09E441C87B120F99D30A8E41C2B770F1298A4C66E01D88B4429C01E7A310F5'
+  },
+  {
+    name: 'canary_wharf_cctv_raw.mkv',
+    size: '312.0 MB',
+    type: 'RAW-OPTICS',
+    hash: 'E8410C99A27F4401B8D2C019E47A33F0128C99A40B7E112D8F04C661A9E204B7'
+  }
+];
+
+const HEX_POOL = '0123456789ABCDEF';
+
+class TacticalFX {
+  constructor(app) {
+    this.app = app;
+    this.bootTimers = [];
+    this.dispatchBurned = false;
+    this.dispatchBurning = false;
+    this.exfilSelectedIdx = 0;
+    this.exfilRunning = false;
+    this.exfilTimer = null;
+    this.exfilDoneSet = new Set();
+
+    // Bezel state
+    this.keyRotateSec = 59;
+    this.satAz = 142.4;
+    this.satEl = 31.8;
+    this.sparkData = Array.from({ length: 30 }, () => 0.25 + Math.random() * 0.55);
+
+    this.bindElements();
+    this.bindEvents();
+    this.initExfilUI();
+    this.startBezelLoops();
+  }
+
+  bindElements() {
+    this.bootLog = document.getElementById('boot-log');
+    this.bootBar = document.getElementById('boot-progress-bar');
+    this.bootStatus = document.getElementById('boot-status');
+    this.bootPct = document.getElementById('boot-pct');
+
+    this.bezelSat = document.getElementById('bezel-sat');
+    this.bezelKeyTimer = document.getElementById('bezel-key-timer');
+    this.bezelCursorXY = document.getElementById('bezel-cursor-xy');
+    this.bezelSpark = document.getElementById('bezel-sparkline');
+
+    this.btnComms = document.getElementById('btn-comms');
+    this.dispatchModal = document.getElementById('dispatch-modal');
+    this.dispatchBody = document.getElementById('dispatch-body');
+    this.btnDispatchBurn = document.getElementById('btn-dispatch-burn');
+    this.btnDispatchClose = document.getElementById('btn-dispatch-close');
+
+    this.exfilModal = document.getElementById('exfil-modal');
+    this.exfilFileList = document.getElementById('exfil-file-list');
+    this.exfilSectorGrid = document.getElementById('exfil-sector-grid');
+    this.exfilActiveFile = document.getElementById('exfil-active-file');
+    this.exfilPct = document.getElementById('exfil-pct');
+    this.exfilProgressBar = document.getElementById('exfil-progress-bar');
+    this.exfilRate = document.getElementById('exfil-rate');
+    this.exfilHash = document.getElementById('exfil-hash');
+    this.btnExfilStart = document.getElementById('btn-exfil-start');
+    this.btnExfilPurge = document.getElementById('btn-exfil-purge');
+    this.btnExfilClose = document.getElementById('btn-exfil-close');
+  }
+
+  bindEvents() {
+    // Global tactile click-lock ripple & mouse coordinate bezel tracker
+    window.addEventListener('mousedown', (e) => {
+      const ripple = document.createElement('div');
+      ripple.className = 'click-ripple';
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 360);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (this.bezelCursorXY) {
+        const x = String(Math.round(e.clientX)).padStart(4, '0');
+        const y = String(Math.round(e.clientY)).padStart(4, '0');
+        this.bezelCursorXY.textContent = `X:${x} Y:${y}`;
+      }
+    });
+
+    // Whitehall Dispatch events
+    this.btnComms.addEventListener('click', () => {
+      audio.hopLock();
+      this.openDispatch(false);
+    });
+    this.btnDispatchBurn.addEventListener('click', () => this.burnDispatch());
+    this.btnDispatchClose.addEventListener('click', () => this.closeDispatch());
+
+    // Exfiltration & Sector Decryptor events
+    document.getElementById('btn-quick-exfil').addEventListener('click', () => {
+      audio.keyClick();
+      this.openExfil();
+    });
+    this.btnExfilClose.addEventListener('click', () => this.closeExfil());
+    this.btnExfilStart.addEventListener('click', () => this.startExfiltration());
+    this.btnExfilPurge.addEventListener('click', () => this.purgeExfilCache());
+  }
+
+  /* ========================================================================
+     STAGE 0: RAPID 1.5s UK MOD TEMPEST KERNEL BOOT
+     ======================================================================== */
+  clearBootTimers() {
+    this.bootTimers.forEach((t) => clearTimeout(t));
+    this.bootTimers = [];
+  }
+
+  runBootSequence(onComplete) {
+    this.clearBootTimers();
+    this.bootLog.innerHTML = '';
+    this.bootBar.style.width = '0%';
+    this.bootPct.textContent = '0%';
+    this.bootStatus.textContent = 'VERIFYING HARDWARE ROOT OF TRUST...';
+
+    BOOT_LINES.forEach((item) => {
+      const t = setTimeout(() => {
+        const row = document.createElement('div');
+        row.className = 'boot-line';
+        const tagCls = item.ok ? 'boot-tag-ok' : 'boot-tag-amber';
+        row.innerHTML = `<span>${item.text}</span><span class="${tagCls}">${item.tag}</span>`;
+        this.bootLog.appendChild(row);
+        this.bootBar.style.width = `${item.pct}%`;
+        this.bootPct.textContent = `${item.pct}%`;
+        audio.cipherTick();
+
+        if (item.pct === 100) {
+          this.bootStatus.textContent = 'HARDENED KERNEL VERIFIED — ENGAGING PRIVATE CIRCUIT';
+          const doneT = setTimeout(() => {
+            if (this.app.currentStage === 'boot') onComplete();
+          }, 340);
+          this.bootTimers.push(doneT);
+        }
+      }, item.delay);
+      this.bootTimers.push(t);
+    });
+  }
+
+  /* ========================================================================
+     BOTTOM HARDWARE TELEMETRY BEZEL
+     ======================================================================== */
+  startBezelLoops() {
+    // 1-second ephemeris drift & cipher key rotation countdown
+    setInterval(() => {
+      if (this.app.currentStage !== 'desktop') return;
+
+      this.satAz = (this.satAz + 0.04) % 360;
+      this.satEl = 31.4 + Math.sin(Date.now() * 0.0004) * 0.6;
+      if (this.bezelSat) {
+        this.bezelSat.textContent = `SKYNET-5D AZ:${this.satAz.toFixed(1)}° EL:${this.satEl.toFixed(1)}°`;
+      }
+
+      this.keyRotateSec--;
+      if (this.keyRotateSec <= 0) {
+        this.keyRotateSec = 60;
+        if (this.bezelKeyTimer) {
+          this.bezelKeyTimer.textContent = 'ROTATED';
+          this.bezelKeyTimer.style.color = '#6ea86a';
+          setTimeout(() => {
+            if (this.bezelKeyTimer) this.bezelKeyTimer.style.color = '';
+          }, 900);
+          return;
+        }
+      }
+      if (this.bezelKeyTimer) {
+        this.bezelKeyTimer.textContent = `00:${String(this.keyRotateSec).padStart(2, '0')}`;
+      }
+    }, 1000);
+
+    // Live animated micro-sparkline canvas
+    if (this.bezelSpark) {
+      const ctx = this.bezelSpark.getContext('2d');
+      setInterval(() => {
+        if (this.app.currentStage !== 'desktop') return;
+        const loadBoost = this.app.intrusion?.breaching || this.exfilRunning ? 0.35 : 0;
+        this.sparkData.shift();
+        this.sparkData.push(Math.min(0.98, 0.16 + Math.random() * 0.52 + loadBoost));
+
+        const w = this.bezelSpark.width;
+        const h = this.bezelSpark.height;
+        ctx.fillStyle = '#070809';
+        ctx.fillRect(0, 0, w, h);
+
+        const barW = w / this.sparkData.length;
+        this.sparkData.forEach((v, i) => {
+          const bh = Math.max(2, v * (h - 2));
+          ctx.fillStyle = v > 0.78 ? '#f25950' : '#e5a435';
+          ctx.fillRect(i * barW + 0.5, h - bh - 1, Math.max(1.5, barW - 1), bh);
+        });
+      }, 180);
+    }
+  }
+
+  /* ========================================================================
+     WHITEHALL ENCRYPTED DISPATCH MODAL (Alt+C)
+     ======================================================================== */
+  rearmDispatch() {
+    this.dispatchBurned = false;
+    this.dispatchBurning = false;
+    this.btnComms.textContent = 'COMMS [1]';
+    this.btnComms.classList.remove('read');
+    this.btnComms.classList.add('has-unread');
+    this.btnDispatchBurn.disabled = false;
+    this.btnDispatchBurn.textContent = 'ACKNOWLEDGE & BURN (ZERO-WIPE)';
+    this.dispatchBody.className = 'dispatch-body';
+    this.dispatchBody.textContent = DISPATCH_PLAINTEXT;
+  }
+
+  openDispatch(forceRearmIfBurned = false) {
+    if (this.dispatchBurned && forceRearmIfBurned) {
+      this.rearmDispatch();
+    } else if (!this.dispatchBurned) {
+      this.dispatchBody.className = 'dispatch-body';
+      this.dispatchBody.textContent = DISPATCH_PLAINTEXT;
+      this.btnDispatchBurn.disabled = false;
+    }
+    this.dispatchModal.classList.remove('hidden');
+  }
+
+  closeDispatch() {
+    this.dispatchModal.classList.add('hidden');
+  }
+
+  burnDispatch() {
+    if (this.dispatchBurning || this.dispatchBurned) return;
+    this.dispatchBurning = true;
+    this.btnDispatchBurn.disabled = true;
+    this.btnDispatchBurn.textContent = 'OVERWRITING SECTORS (3-PASS)...';
+    this.dispatchBody.classList.add('burning');
+    audio.flashAlert();
+
+    const len = DISPATCH_PLAINTEXT.length;
+    let pass = 0;
+    const scrubTimer = setInterval(() => {
+      pass++;
+      if (pass <= 6) {
+        let scrambled = '';
+        for (let i = 0; i < len; i++) {
+          const ch = DISPATCH_PLAINTEXT[i];
+          if (ch === '\n' || ch === ' ') scrambled += ch;
+          else scrambled += HEX_POOL[Math.floor(Math.random() * 16)];
+        }
+        this.dispatchBody.textContent = scrambled;
+        audio.cipherTick();
+      } else if (pass <= 9) {
+        this.dispatchBody.textContent = Array.from({ length: 10 }, () =>
+          '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'
+        ).join('\n');
+        audio.cipherTick();
+      } else {
+        clearInterval(scrubTimer);
+        this.dispatchBurning = false;
+        this.dispatchBurned = true;
+        this.dispatchBody.className = 'dispatch-body purged';
+        this.dispatchBody.textContent = '[ DISPATCH PURGED — 3-PASS ZERO OVERWRITE COMPLETE · ZERO RESIDUE ]';
+        this.btnDispatchBurn.textContent = 'PURGED';
+        this.btnComms.textContent = 'COMMS [0]';
+        this.btnComms.classList.remove('has-unread');
+        this.btnComms.classList.add('read');
+        audio.hopLock();
+        if (this.app.terminal) {
+          this.app.terminal.printLine('[COMMS] Priority Dispatch #8841 acknowledged and zero-wiped from RAM.', 'term-ok');
+        }
+        setTimeout(() => this.closeDispatch(), 1050);
+      }
+    }, 90);
+  }
+
+  /* ========================================================================
+     LIVE FILE EXFILTRATION & 64-SECTOR DECRYPTOR MODAL (Alt+X)
+     ======================================================================== */
+  initExfilUI() {
+    this.renderExfilFiles();
+    this.renderSectorBlocks();
+  }
+
+  renderExfilFiles() {
+    this.exfilFileList.innerHTML = '';
+    EXFIL_FILES.forEach((f, idx) => {
+      const done = this.exfilDoneSet.has(idx);
+      const div = document.createElement('div');
+      div.className = `exfil-file ${idx === this.exfilSelectedIdx ? 'selected' : ''} ${done ? 'done' : ''}`;
+      div.innerHTML = `
+        <div class="ef-name">${f.name}</div>
+        <div class="ef-meta">
+          <span>${f.size} · ${f.type}</span>
+          <span>${done ? 'SECURED' : 'LOCKED'}</span>
+        </div>
+      `;
+      div.addEventListener('click', () => {
+        if (this.exfilRunning) return;
+        audio.keyClick();
+        this.exfilSelectedIdx = idx;
+        this.renderExfilFiles();
+        this.resetSectorDisplay();
+      });
+      this.exfilFileList.appendChild(div);
+    });
+  }
+
+  renderSectorBlocks() {
+    this.exfilSectorGrid.innerHTML = '';
+    for (let i = 0; i < 64; i++) {
+      const blk = document.createElement('div');
+      blk.className = 'sector-block';
+      this.exfilSectorGrid.appendChild(blk);
+    }
+  }
+
+  resetSectorDisplay() {
+    const file = EXFIL_FILES[this.exfilSelectedIdx];
+    this.exfilActiveFile.textContent = `SECTOR MAP // ${file.name}`;
+    const blocks = this.exfilSectorGrid.querySelectorAll('.sector-block');
+    const alreadyDone = this.exfilDoneSet.has(this.exfilSelectedIdx);
+    blocks.forEach((b) => {
+      b.className = alreadyDone ? 'sector-block verified' : 'sector-block';
+    });
+    this.exfilProgressBar.style.width = alreadyDone ? '100%' : '0%';
+    this.exfilPct.textContent = alreadyDone ? '100%' : '0%';
+    this.exfilRate.textContent = alreadyDone ? 'COMPLETE' : '0.0 MB/s';
+    this.exfilHash.textContent = alreadyDone
+      ? `SHA-256 VERIFIED: ${file.hash}`
+      : 'SHA-256: [ STANDBY — SELECT VOLUME & INITIATE EXFILTRATION ]';
+  }
+
+  openExfil(autoStart = false) {
+    this.exfilModal.classList.remove('hidden');
+    this.renderExfilFiles();
+    this.resetSectorDisplay();
+    if (autoStart && !this.exfilRunning) {
+      setTimeout(() => this.startExfiltration(), 180);
+    }
+  }
+
+  closeExfil() {
+    this.exfilModal.classList.add('hidden');
+  }
+
+  startExfiltration() {
+    if (this.exfilRunning) return;
+    this.exfilRunning = true;
+    const file = EXFIL_FILES[this.exfilSelectedIdx];
+    const blocks = [...this.exfilSectorGrid.querySelectorAll('.sector-block')];
+    blocks.forEach((b) => { b.className = 'sector-block'; });
+
+    this.btnExfilStart.disabled = true;
+    this.btnExfilStart.textContent = 'DECRYPTING & EXFILTRATING...';
+    this.exfilHash.textContent = 'SHA-256: COMPUTING STREAM DIGEST...';
+    audio.hopLock();
+
+    let cursor = 0;
+    this.exfilTimer = setInterval(() => {
+      if (cursor > 0 && cursor <= blocks.length) {
+        blocks[cursor - 1].className = 'sector-block verified';
+      }
+      if (cursor < blocks.length) {
+        blocks[cursor].className = 'sector-block reading';
+        if (cursor + 1 < blocks.length) blocks[cursor + 1].className = 'sector-block reading';
+        cursor++;
+        const pct = Math.min(100, Math.round((cursor / blocks.length) * 100));
+        this.exfilProgressBar.style.width = `${pct}%`;
+        this.exfilPct.textContent = `${pct}%`;
+        this.exfilRate.textContent = `${(32 + Math.random() * 26).toFixed(1)} MB/s`;
+        if (cursor % 3 === 0) audio.cipherTick();
+      } else {
+        clearInterval(this.exfilTimer);
+        this.exfilTimer = null;
+        this.exfilRunning = false;
+        this.exfilDoneSet.add(this.exfilSelectedIdx);
+        this.btnExfilStart.disabled = false;
+        this.btnExfilStart.textContent = 'INITIATE EXFILTRATION';
+        this.exfilRate.textContent = 'COMPLETE';
+        this.exfilHash.textContent = `SHA-256 VERIFIED: ${file.hash}`;
+        this.renderExfilFiles();
+        audio.accessGranted();
+        if (this.app.terminal) {
+          this.app.terminal.printLine(`[EXFIL] ${file.name} (${file.size}) decrypted & mirrored to WHITEHALL-SUB-01.`, 'term-ok');
+        }
+      }
+    }, 45);
+  }
+
+  purgeExfilCache() {
+    if (this.exfilTimer) {
+      clearInterval(this.exfilTimer);
+      this.exfilTimer = null;
+    }
+    this.exfilRunning = false;
+    this.exfilDoneSet.clear();
+    this.btnExfilStart.disabled = false;
+    this.btnExfilStart.textContent = 'INITIATE EXFILTRATION';
+    audio.keyClick();
+    this.renderExfilFiles();
+    this.resetSectorDisplay();
+    this.exfilHash.textContent = 'SHA-256: [ LOCAL BUFFER ZEROED — ZERO FORENSIC TRACE ]';
+  }
+}
+
+
 // === js/app.js ===
 /**
  * BLACKTHORNE OS — Core Kernel Controller
@@ -4506,11 +5533,12 @@ class SurveillanceDeck {
 
 
 
+
 const WORKSPACES = ['command', 'terminal', 'sigint', 'intrusion', 'dossiers', 'surveillance'];
 
 class BlackthorneOS {
   constructor() {
-    this.currentStage = 'uplink';
+    this.currentStage = 'boot';
     this.currentWorkspace = 'command';
     this.operativeId = 'GAMBIT';
     this.compartment = 'OMEGA-4';
@@ -4518,6 +5546,7 @@ class BlackthorneOS {
     this.threatRed = false;
 
     this.stageEls = {
+      boot: document.getElementById('stage-boot'),
       uplink: document.getElementById('stage-uplink'),
       login: document.getElementById('stage-login'),
       desktop: document.getElementById('stage-desktop')
@@ -4538,12 +5567,13 @@ class BlackthorneOS {
     this.intrusion = new IntrusionSuite(this);
     this.dossiers = new DossierVault(this);
     this.surveillance = new SurveillanceDeck(this);
+    this.tacticalFx = new TacticalFX(this);
 
     this.bindControls();
     this.bindFilmSetHotkeys();
     this.startClocksAndTelemetry();
 
-    // Begin Take 1 at Stage 1 (Private Encrypted Connection Handshake)
+    // Start at Stage 0 (1.5s UK MoD TEMPEST Kernel Boot -> Stage 1 Private Uplink)
     this.resetTake();
   }
 
@@ -4629,6 +5659,22 @@ class BlackthorneOS {
         return;
       }
 
+      // Alt+C: Open / Re-arm Whitehall Encrypted Dispatch
+      if (e.altKey && !e.ctrlKey && code === 'KeyC' && this.currentStage === 'desktop') {
+        e.preventDefault();
+        audio.hopLock();
+        this.tacticalFx.openDispatch(true);
+        return;
+      }
+
+      // Alt+X: Open File Exfiltration & Sector Decryptor
+      if (e.altKey && !e.ctrlKey && code === 'KeyX' && this.currentStage === 'desktop') {
+        e.preventDefault();
+        audio.keyClick();
+        this.tacticalFx.openExfil(false);
+        return;
+      }
+
       // Alt+A: Raise FLASH Counter-Intrusion Interrupt
       if (e.altKey && !e.ctrlKey && code === 'KeyA') {
         e.preventDefault();
@@ -4636,14 +5682,15 @@ class BlackthorneOS {
         return;
       }
 
-      // Alt+J: Fast-Mount Desktop Environment (Bypass Handshake)
+      // Alt+J: Fast-Mount Desktop Environment (Bypass Boot/Login)
       if (e.altKey && !e.ctrlKey && code === 'KeyJ') {
         e.preventDefault();
+        this.tacticalFx.clearBootTimers();
         this.mountDesktop(this.operativeId, this.compartment);
         return;
       }
 
-      // Alt+R: Drop Circuit & Re-initialise Private Uplink
+      // Alt+R: Drop Circuit & Re-initialise Boot + Private Uplink
       if (e.altKey && !e.ctrlKey && code === 'KeyR') {
         e.preventDefault();
         this.resetTake();
@@ -4672,10 +5719,12 @@ class BlackthorneOS {
         return;
       }
 
-      // Escape: Dismiss overlays
+      // Escape: Dismiss all modals
       if (e.key === 'Escape') {
         this.hideFlashAlert();
         this.toggleDirectorModal(false);
+        this.tacticalFx.closeDispatch();
+        this.tacticalFx.closeExfil();
       }
     });
   }
@@ -4693,14 +5742,20 @@ class BlackthorneOS {
     this.currentStage = stageName;
     document.body.className = `stage-${stageName}`;
     Object.entries(this.stageEls).forEach(([key, el]) => {
-      el.classList.toggle('active', key === stageName);
+      if (el) el.classList.toggle('active', key === stageName);
     });
 
-    if (stageName === 'uplink') {
+    if (stageName === 'boot') {
+      this.uplinkLogin.clearTimers();
+      this.tacticalFx.runBootSequence(() => this.goToStage('uplink'));
+    } else if (stageName === 'uplink') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.startUplink();
     } else if (stageName === 'login') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.prepareLogin();
     } else if (stageName === 'desktop') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.clearTimers();
       this.sigintMap.resize();
       setTimeout(() => document.getElementById('terminal-input')?.focus(), 160);
@@ -4734,8 +5789,11 @@ class BlackthorneOS {
   resetTake() {
     this.hideFlashAlert();
     this.toggleDirectorModal(false);
+    this.tacticalFx.closeDispatch();
+    this.tacticalFx.closeExfil();
+    this.tacticalFx.rearmDispatch();
     this.intrusion.resetBreach();
-    this.goToStage('uplink');
+    this.goToStage('boot');
   }
 
   toggleMovieMagic() {

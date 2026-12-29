@@ -1831,9 +1831,323 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
 @media (max-width: 1440px) {
   .topbar-center .telemetry-mini { display: none; }
   .os-brand-ver { display: none; }
+  .topbar-operator { display: none; }
 }
 @media (max-width: 1200px) {
   .os-dock { width: 146px; }
-  .topbar-operator { display: none; }
   .login-card { grid-template-columns: 270px 1fr; }
 }
+
+/* ==========================================================================
+   CLOSE-UP REALISM: TACTICAL RETICLE CURSOR & CLICK-LOCK RIPPLE
+   ========================================================================== */
+html, body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M13 2v6M13 18v6M2 13h6M18 13h6' stroke='%23e5a435' stroke-width='1.4'/%3E%3Ccircle cx='13' cy='13' r='4.2' fill='none' stroke='%23ffbf4d' stroke-width='1.2'/%3E%3Ccircle cx='13' cy='13' r='1.1' fill='%23ffbf4d'/%3E%3C/svg%3E") 13 13, crosshair;
+}
+
+button, a, select, input[type="range"],
+.dock-btn, .dock-action, .mini-btn, .icon-btn, .btn-tac,
+.fw-node, .dossier-item, .redacted, .cctv-cell, .node-card, .pkt-row, .exfil-file {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 10V4h6M18 4h6v6M24 18v6h-6M10 24H4v-6' fill='none' stroke='%23ffbf4d' stroke-width='1.6'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f25950'/%3E%3C/svg%3E") 14 14, pointer !important;
+}
+
+input[type="text"], input[type="password"] {
+  cursor: text;
+}
+
+.click-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border: 1.5px solid var(--amber-hi);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  animation: tactical-ping 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.click-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(242, 89, 80, 0.85);
+  border-radius: 50%;
+}
+@keyframes tactical-ping {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+/* ==========================================================================
+   STAGE 0: UK MOD TEMPEST HARDENED BOOTLOADER
+   ========================================================================== */
+#stage-boot {
+  background: #070809;
+  justify-content: center;
+  align-items: center;
+}
+.boot-shell {
+  width: min(760px, 92vw);
+  border: 1px solid var(--border-amber);
+  background: #0b0d0e;
+  padding: 20px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+.boot-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-dim);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+}
+.boot-log {
+  min-height: 175px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--bone);
+  margin-bottom: 14px;
+}
+.boot-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.boot-tag-ok { color: var(--olive); font-weight: 700; }
+.boot-tag-amber { color: var(--amber-hi); font-weight: 700; }
+.boot-foot {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   BOTTOM HARDWARE TELEMETRY BEZEL
+   ========================================================================== */
+.os-bezel {
+  height: 24px;
+  background: #0a0c0d;
+  border-top: 1px solid var(--border-amber);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bezel-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bezel-group strong {
+  color: var(--amber);
+  font-weight: 600;
+}
+.bezel-group .ok {
+  color: var(--olive);
+  font-weight: 600;
+}
+#bezel-sparkline {
+  display: block;
+  background: #070809;
+  border: 1px solid var(--border-dim);
+}
+
+/* Pulsing Comms Pill */
+.btn-comms {
+  color: var(--amber-hi);
+  background: rgba(229, 164, 53, 0.16);
+  border-color: var(--amber-hi);
+  cursor: pointer;
+}
+.btn-comms.has-unread {
+  animation: comms-glow 1.3s ease-in-out infinite alternate;
+}
+.btn-comms.read {
+  color: var(--ash);
+  background: transparent;
+  border-color: var(--border-mid);
+  animation: none;
+}
+@keyframes comms-glow {
+  from { box-shadow: 0 0 2px rgba(229, 164, 53, 0.25); }
+  to { box-shadow: 0 0 12px rgba(255, 191, 77, 0.65); }
+}
+
+/* ==========================================================================
+   WHITEHALL ENCRYPTED DISPATCH MODAL
+   ========================================================================== */
+.dispatch-box {
+  width: min(650px, 93vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--amber-hi);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88);
+}
+.dispatch-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+  padding: 12px 18px;
+  background: #0d1012;
+  border-bottom: 1px solid var(--border-dim);
+  font-size: 10px;
+  color: var(--ash);
+}
+.dispatch-meta strong {
+  color: var(--bone);
+}
+.dispatch-body {
+  padding: 18px 20px;
+  min-height: 150px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--bone);
+  background: #0b0d0e;
+  border-bottom: 1px solid var(--border-dim);
+  white-space: pre-wrap;
+}
+.dispatch-body.burning {
+  color: var(--crimson-hi);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.dispatch-body.purged {
+  color: var(--olive);
+  text-align: center;
+  padding-top: 56px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+.dispatch-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--bg-elevated);
+}
+
+/* ==========================================================================
+   EXFILTRATION & SECTOR DECRYPTOR MODAL
+   ========================================================================== */
+.exfil-box {
+  width: min(820px, 94vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--amber);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88);
+}
+.exfil-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: 310px;
+}
+.exfil-tree-col {
+  border-right: 1px solid var(--border-dim);
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+.exfil-file-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  flex: 1;
+}
+.exfil-file {
+  padding: 8px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exfil-file:hover { border-color: var(--amber-dim); }
+.exfil-file.selected {
+  border-color: var(--amber-hi);
+  background: var(--amber-wash);
+}
+.exfil-file.done {
+  border-color: var(--olive);
+  background: var(--olive-wash);
+}
+.ef-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--bone);
+}
+.ef-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ash);
+}
+
+.exfil-sector-col {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0d0f11;
+}
+.sector-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  padding: 8px;
+  background: #08090a;
+  border: 1px solid var(--border-dim);
+}
+.sector-block {
+  height: 16px;
+  background: #181c1f;
+  border: 1px solid #262b2f;
+  transition: background 0.12s, border-color 0.12s;
+}
+.sector-block.reading {
+  background: var(--amber-hi);
+  border-color: #ffe3a3;
+}
+.sector-block.verified {
+  background: var(--olive);
+  border-color: #8fd18b;
+}
+.exfil-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 10px;
+}
+.exfil-stat {
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+}
+.exfil-stat span { display: block; font-size: 8.5px; color: var(--ash); letter-spacing: 0.12em; }
+.exfil-stat strong { color: var(--amber-hi); font-size: 11px; }
+.exfil-hash {
+  padding: 7px 9px;
+  background: #090b0c;
+  border: 1px solid var(--border-dim);
+  font-size: 9.5px;
+  color: var(--olive);
+  word-break: break-all;
+}
+.exfil-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+

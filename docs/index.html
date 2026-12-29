@@ -6,14 +6,34 @@
   <title>BLACKTHORNE // UKG-SOD CLASSIFIED TERMINAL</title>
   <link rel="stylesheet" href="./css/blackthorne.css" />
 </head>
-<body class="stage-uplink">
+<body class="stage-boot">
   <div class="crt-overlay" aria-hidden="true"></div>
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <!-- =========================================================
+       STAGE 0: UK MOD TEMPEST HARDENED KERNEL BOOT (1.5s)
+       ========================================================= -->
+  <section id="stage-boot" class="stage active" aria-label="TEMPEST Hardened Kernel Boot">
+    <div class="boot-shell">
+      <div class="boot-top">
+        <span>HM GOVERNMENT // MOD-SOD HARDENED UEFI BOOTLOADER v4.7.2</span>
+        <span>ASSET: BT-0944-TEMPEST-A</span>
+      </div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-bar-wrap">
+        <div class="progress-track"><div class="progress-fill" id="boot-progress-bar"></div></div>
+        <div class="boot-foot">
+          <span id="boot-status">VERIFYING HARDWARE ROOT OF TRUST...</span>
+          <span class="mono-num" id="boot-pct">0%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        STAGE 1: ENCRYPTED PRIVATE CONNECTION HANDSHAKE
        ========================================================= -->
-  <section id="stage-uplink" class="stage active" aria-label="Encrypted Private Connection Handshake">
+  <section id="stage-uplink" class="stage" aria-label="Encrypted Private Connection Handshake">
     <div class="classification-strip">
       <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
       <span>HM GOVERNMENT — SECRET OPERATIONS DEPARTMENT</span>
@@ -292,6 +312,7 @@
       </div>
 
       <div class="topbar-right">
+        <button id="btn-comms" class="topbar-pill btn-comms has-unread" type="button" title="Encrypted Whitehall Dispatch (Alt+C)">COMMS [1]</button>
         <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
         <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
         <div class="topbar-controls">
@@ -345,6 +366,7 @@
         <div class="dock-section-label">QUICK ACTIONS</div>
         <button class="dock-action" id="btn-quick-breach" type="button">&#9656; LAUNCH BREACH</button>
         <button class="dock-action" id="btn-quick-trace" type="button">&#9678; TRACE TARGET</button>
+        <button class="dock-action" id="btn-quick-exfil" type="button">&#9662; EXFIL / DECRYPT</button>
         <button class="dock-action dock-action-danger" id="btn-quick-alert" type="button">&#9888; FLASH INTERCEPT</button>
 
         <div class="dock-footer">
@@ -564,10 +586,89 @@
         </section>
       </main>
     </div>
+
+    <!-- Bottom Hardware Telemetry Bezel -->
+    <footer class="os-bezel" aria-label="Hardware Telemetry Bezel">
+      <div class="bezel-group">
+        <span>SAT: <strong id="bezel-sat" class="mono-num">SKYNET-5D AZ:142.4° EL:31.8°</strong></span>
+        <span class="dim">|</span>
+        <span>TEMPEST: <span class="ok">0.00 dBµV</span></span>
+        <span class="dim">|</span>
+        <span>TPM 2.0: <span class="ok">SEALED</span></span>
+      </div>
+      <div class="bezel-group">
+        <canvas id="bezel-sparkline" width="94" height="14"></canvas>
+        <span>KEY ROTATE: <strong id="bezel-key-timer" class="mono-num">00:59</strong></span>
+      </div>
+      <div class="bezel-group">
+        <span>MEM: <span class="ok">SHA3-512 OK</span></span>
+        <span class="dim">|</span>
+        <span>PTR: <strong id="bezel-cursor-xy" class="mono-num">X:0640 Y:0360</strong></span>
+      </div>
+    </footer>
   </section>
 
   <!-- =========================================================
-       PRIORITY FLASH INTERCEPT OVERLAY (F4)
+       WHITEHALL ENCRYPTED DISPATCH MODAL (Alt+C)
+       ========================================================= -->
+  <div id="dispatch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dispatch-box">
+      <div class="panel-head">
+        <span>PRIORITY DISPATCH // HM GOVERNMENT — WHITEHALL DIRECTORATE</span>
+        <span class="badge badge-crimson">EYES ONLY · BURN AFTER READING</span>
+      </div>
+      <div class="dispatch-meta">
+        <div>FROM: <strong>DIR. A. CALDWELL (CABINET OFFICE ANNEX)</strong></div>
+        <div>TO: <strong>GAMBIT [COMPARTMENT OMEGA-4]</strong></div>
+        <div>CIPHER: <strong>STRAP-3 // ONE-TIME PAD #8841</strong></div>
+        <div>REF: <strong>WARRANT BT-440 // OP IRONCLAD</strong></div>
+      </div>
+      <div class="dispatch-body" id="dispatch-body"></div>
+      <div class="dispatch-actions">
+        <button id="btn-dispatch-burn" class="btn-tac btn-primary" type="button">ACKNOWLEDGE &amp; BURN (ZERO-WIPE)</button>
+        <button id="btn-dispatch-close" class="btn-tac btn-ghost" type="button">DEFER [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LIVE FILE EXFILTRATION & SECTOR DECRYPTOR MODAL (Alt+X)
+       ========================================================= -->
+  <div id="exfil-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="exfil-box">
+      <div class="panel-head">
+        <span>BLACKTHORNE // ENCRYPTED EXFILTRATION &amp; SECTOR DECRYPTOR</span>
+        <button id="btn-exfil-close" class="mini-btn" type="button">CLOSE [ESC]</button>
+      </div>
+      <div class="exfil-grid">
+        <div class="exfil-tree-col">
+          <div class="sub-head">REMOTE MOUNT // /mnt/ironclad_vault</div>
+          <div class="exfil-file-list" id="exfil-file-list"></div>
+        </div>
+        <div class="exfil-sector-col">
+          <div class="sub-head">
+            <span id="exfil-active-file">SECTOR MAP // ironclad_ledger.enc</span>
+            <span id="exfil-pct" class="mono-num">0%</span>
+          </div>
+          <div class="sector-grid" id="exfil-sector-grid"></div>
+          <div class="progress-track"><div class="progress-fill" id="exfil-progress-bar"></div></div>
+          <div class="exfil-telemetry">
+            <div class="exfil-stat"><span>TRANSFER RATE</span><strong id="exfil-rate" class="mono-num">0.0 MB/s</strong></div>
+            <div class="exfil-stat"><span>CIPHER LAYER</span><strong>AES-256-GCM</strong></div>
+            <div class="exfil-stat"><span>DESTINATION</span><strong>WHITEHALL-SUB-01</strong></div>
+          </div>
+          <div class="exfil-hash" id="exfil-hash">SHA-256: [ STANDBY — SELECT VOLUME &amp; INITIATE EXFILTRATION ]</div>
+          <div class="exfil-actions">
+            <button id="btn-exfil-start" class="btn-tac btn-primary" type="button">INITIATE EXFILTRATION</button>
+            <button id="btn-exfil-purge" class="btn-tac btn-ghost" type="button">PURGE LOCAL CACHE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PRIORITY FLASH INTERCEPT OVERLAY (Alt+A)
        ========================================================= -->
   <div id="flash-alert-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
     <div class="flash-alert-box">
@@ -603,9 +704,11 @@
           <ul class="hotkey-list">
             <li><kbd>Alt+H</kbd> — Toggle Operator Reference Manual</li>
             <li><kbd>Alt+M</kbd> — Toggle <strong>Staged Payload Macro</strong> (executes queued clearance &amp; exploit inputs per keystroke)</li>
+            <li><kbd>Alt+C</kbd> — Open / Re-arm <strong>Whitehall Encrypted Dispatch</strong></li>
+            <li><kbd>Alt+X</kbd> — Open <strong>Exfiltration &amp; Sector Decryptor</strong></li>
             <li><kbd>Alt+A</kbd> — Raise <strong>FLASH Counter-Intrusion Interrupt</strong></li>
-            <li><kbd>Alt+J</kbd> — Fast-Mount Desktop Environment (Bypass Handshake)</li>
-            <li><kbd>Alt+R</kbd> — Drop Circuit &amp; Re-initialise Private Uplink</li>
+            <li><kbd>Alt+J</kbd> — Fast-Mount Desktop Environment (Bypass Boot/Login)</li>
+            <li><kbd>Alt+R</kbd> — Drop Circuit &amp; Re-initialise Boot + Private Uplink</li>
             <li><kbd>Alt+Enter</kbd> — Toggle Full-Viewport Display Mode</li>
             <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch Tactical Workspaces</li>
             <li><kbd>Alt+S</kbd> — Toggle Acoustic Feedback</li>

@@ -23,6 +23,8 @@ Once GitHub Pages finishes publishing, open directly in any browser and press **
 | :--- | :--- |
 | `Alt + H` | Toggle Operator Reference Manual (`SYS`) |
 | `Alt + M` | Toggle **Staged Payload Macro** (auto-types `Gambit` / `Maddie07!!` on Login and exploit commands in Terminal per keystroke) |
+| `Alt + C` | Open / Re-arm **Whitehall Encrypted Dispatch** (`COMMS [1]`) |
+| `Alt + X` | Open **File Exfiltration & 64-Sector Decryptor** |
 | `Alt + A` | Raise **FLASH Counter-Intrusion Interrupt** |
 | `Alt + J` | Fast-Mount Desktop Environment (Jump straight to OS Desktop) |
 | `Alt + R` | Drop Circuit & Re-initialise Private Uplink (Reset to Stage 1) |

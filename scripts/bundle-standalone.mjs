@@ -25,6 +25,7 @@ const jsFiles = [
   'js/modules/intrusion.js',
   'js/modules/dossiers.js',
   'js/modules/surveillance.js',
+  'js/modules/tactical-fx.js',
   'js/app.js'
 ];
 

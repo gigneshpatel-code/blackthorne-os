@@ -10,12 +10,13 @@ import { SigintMap } from './modules/sigint-map.js';
 import { IntrusionSuite } from './modules/intrusion.js';
 import { DossierVault } from './modules/dossiers.js';
 import { SurveillanceDeck } from './modules/surveillance.js';
+import { TacticalFX } from './modules/tactical-fx.js';
 
 const WORKSPACES = ['command', 'terminal', 'sigint', 'intrusion', 'dossiers', 'surveillance'];
 
 class BlackthorneOS {
   constructor() {
-    this.currentStage = 'uplink';
+    this.currentStage = 'boot';
     this.currentWorkspace = 'command';
     this.operativeId = 'GAMBIT';
     this.compartment = 'OMEGA-4';
@@ -23,6 +24,7 @@ class BlackthorneOS {
     this.threatRed = false;
 
     this.stageEls = {
+      boot: document.getElementById('stage-boot'),
       uplink: document.getElementById('stage-uplink'),
       login: document.getElementById('stage-login'),
       desktop: document.getElementById('stage-desktop')
@@ -43,12 +45,13 @@ class BlackthorneOS {
     this.intrusion = new IntrusionSuite(this);
     this.dossiers = new DossierVault(this);
     this.surveillance = new SurveillanceDeck(this);
+    this.tacticalFx = new TacticalFX(this);
 
     this.bindControls();
     this.bindFilmSetHotkeys();
     this.startClocksAndTelemetry();
 
-    // Begin Take 1 at Stage 1 (Private Encrypted Connection Handshake)
+    // Start at Stage 0 (1.5s UK MoD TEMPEST Kernel Boot -> Stage 1 Private Uplink)
     this.resetTake();
   }
 
@@ -134,6 +137,22 @@ class BlackthorneOS {
         return;
       }
 
+      // Alt+C: Open / Re-arm Whitehall Encrypted Dispatch
+      if (e.altKey && !e.ctrlKey && code === 'KeyC' && this.currentStage === 'desktop') {
+        e.preventDefault();
+        audio.hopLock();
+        this.tacticalFx.openDispatch(true);
+        return;
+      }
+
+      // Alt+X: Open File Exfiltration & Sector Decryptor
+      if (e.altKey && !e.ctrlKey && code === 'KeyX' && this.currentStage === 'desktop') {
+        e.preventDefault();
+        audio.keyClick();
+        this.tacticalFx.openExfil(false);
+        return;
+      }
+
       // Alt+A: Raise FLASH Counter-Intrusion Interrupt
       if (e.altKey && !e.ctrlKey && code === 'KeyA') {
         e.preventDefault();
@@ -141,14 +160,15 @@ class BlackthorneOS {
         return;
       }
 
-      // Alt+J: Fast-Mount Desktop Environment (Bypass Handshake)
+      // Alt+J: Fast-Mount Desktop Environment (Bypass Boot/Login)
       if (e.altKey && !e.ctrlKey && code === 'KeyJ') {
         e.preventDefault();
+        this.tacticalFx.clearBootTimers();
         this.mountDesktop(this.operativeId, this.compartment);
         return;
       }
 
-      // Alt+R: Drop Circuit & Re-initialise Private Uplink
+      // Alt+R: Drop Circuit & Re-initialise Boot + Private Uplink
       if (e.altKey && !e.ctrlKey && code === 'KeyR') {
         e.preventDefault();
         this.resetTake();
@@ -177,10 +197,12 @@ class BlackthorneOS {
         return;
       }
 
-      // Escape: Dismiss overlays
+      // Escape: Dismiss all modals
       if (e.key === 'Escape') {
         this.hideFlashAlert();
         this.toggleDirectorModal(false);
+        this.tacticalFx.closeDispatch();
+        this.tacticalFx.closeExfil();
       }
     });
   }
@@ -198,14 +220,20 @@ class BlackthorneOS {
     this.currentStage = stageName;
     document.body.className = `stage-${stageName}`;
     Object.entries(this.stageEls).forEach(([key, el]) => {
-      el.classList.toggle('active', key === stageName);
+      if (el) el.classList.toggle('active', key === stageName);
     });
 
-    if (stageName === 'uplink') {
+    if (stageName === 'boot') {
+      this.uplinkLogin.clearTimers();
+      this.tacticalFx.runBootSequence(() => this.goToStage('uplink'));
+    } else if (stageName === 'uplink') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.startUplink();
     } else if (stageName === 'login') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.prepareLogin();
     } else if (stageName === 'desktop') {
+      this.tacticalFx.clearBootTimers();
       this.uplinkLogin.clearTimers();
       this.sigintMap.resize();
       setTimeout(() => document.getElementById('terminal-input')?.focus(), 160);
@@ -239,8 +267,11 @@ class BlackthorneOS {
   resetTake() {
     this.hideFlashAlert();
     this.toggleDirectorModal(false);
+    this.tacticalFx.closeDispatch();
+    this.tacticalFx.closeExfil();
+    this.tacticalFx.rearmDispatch();
     this.intrusion.resetBreach();
-    this.goToStage('uplink');
+    this.goToStage('boot');
   }
 
   toggleMovieMagic() {
