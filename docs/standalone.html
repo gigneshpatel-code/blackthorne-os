@@ -1,0 +1,4788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKTHORNE // UKG-SOD CLASSIFIED TERMINAL</title>
+  <style>
+/* ==========================================================================
+   BLACKTHORNE // HM GOVERNMENT SECRET OPERATIONS DEPARTMENT
+   Tactical MoD / Cold War Modernised Visual System
+   ========================================================================== */
+
+:root {
+  --bg-void: #090a0b;
+  --bg-base: #0e1012;
+  --bg-panel: #131618;
+  --bg-elevated: #191d20;
+  --bg-input: #0b0d0e;
+
+  --border-dim: #24292d;
+  --border-mid: #343b40;
+  --border-amber: rgba(229, 164, 53, 0.42);
+  --border-amber-hi: rgba(255, 185, 70, 0.8);
+
+  --amber: #e5a435;
+  --amber-hi: #ffbf4d;
+  --amber-dim: #8a621c;
+  --amber-wash: rgba(229, 164, 53, 0.1);
+  --amber-glow: rgba(229, 164, 53, 0.25);
+
+  --bone: #d9d4c7;
+  --ash: #8f8c82;
+  --muted: #585750;
+
+  --olive: #6ea86a;
+  --olive-wash: rgba(110, 168, 106, 0.12);
+  --crimson: #cf433a;
+  --crimson-hi: #f25950;
+  --crimson-wash: rgba(207, 67, 58, 0.16);
+  --slate-cyan: #6e9cad;
+
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: 'Barlow Condensed', 'IBM Plex Mono', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input, textarea, select, pre, .terminal-output, .dossier-viewer {
+  user-select: text;
+}
+
+/* Subtle CRT / Phosphor Texture (camera-safe, low moire) */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 900;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 210, 130, 0.015) 0px,
+    rgba(255, 210, 130, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 899;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-mid);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--amber-dim);
+}
+
+.mono-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status-ok { color: var(--olive); }
+.status-amber { color: var(--amber); }
+.status-crimson { color: var(--crimson-hi); }
+.dim { color: var(--muted); }
+
+/* Stages */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(229, 164, 53, 0.05), transparent 55%),
+    var(--bg-void);
+}
+.stage.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* Classification Top Ribbon */
+.classification-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 18px;
+  background: #14110e;
+  border-bottom: 1px solid var(--border-amber);
+  color: var(--amber);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Corner registration brackets */
+.corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--amber);
+  border-style: solid;
+  pointer-events: none;
+}
+.corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+/* Shared Badges & Buttons */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+}
+.badge-amber { color: var(--amber); background: var(--amber-wash); }
+.badge-green { color: var(--olive); background: var(--olive-wash); }
+.badge-crimson { color: var(--crimson-hi); background: var(--crimson-wash); }
+
+.btn-tac {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  border: 1px solid var(--border-amber);
+  background: var(--amber-wash);
+  color: var(--amber-hi);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-tac:hover:not(:disabled) {
+  background: rgba(229, 164, 53, 0.22);
+  border-color: var(--amber-hi);
+}
+.btn-tac:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--amber);
+  color: #0b0c0d;
+  border-color: var(--amber-hi);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--amber-hi);
+  color: #090a0b;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-mid);
+  color: var(--ash);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-dim);
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.blackthorne-crest {
+  color: var(--amber);
+  filter: drop-shadow(0 0 8px rgba(229, 164, 53, 0.25));
+}
+
+/* ==========================================================================
+   STAGE 1: UPLINK HANDSHAKE
+   ========================================================================== */
+.uplink-frame {
+  position: relative;
+  margin: auto;
+  width: min(1040px, 94vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+}
+
+.uplink-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-dim);
+  background: linear-gradient(90deg, rgba(229, 164, 53, 0.07), transparent 60%);
+}
+
+.agency-kicker {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--ash);
+}
+.agency-title {
+  margin: 1px 0 2px;
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--amber-hi);
+}
+.agency-sub {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--bone);
+}
+
+.uplink-meta {
+  margin-left: auto;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+  line-height: 1.7;
+}
+.uplink-meta span {
+  color: var(--bone);
+  font-weight: 600;
+}
+
+.uplink-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.uplink-panel {
+  border: 1px solid var(--border-dim);
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+
+.relay-chain {
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.relay-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-panel);
+  transition: border-color 0.25s, background 0.25s;
+}
+.relay-node.active {
+  border-color: var(--amber);
+  background: rgba(229, 164, 53, 0.08);
+}
+.relay-node.locked {
+  border-color: rgba(110, 168, 106, 0.55);
+  background: rgba(110, 168, 106, 0.06);
+}
+
+.relay-dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--muted);
+  background: transparent;
+  flex-shrink: 0;
+}
+.relay-node.active .relay-dot {
+  border-color: var(--amber-hi);
+  background: var(--amber-hi);
+  box-shadow: 0 0 8px var(--amber);
+  animation: pulse-dot 0.8s infinite alternate;
+}
+.relay-node.locked .relay-dot {
+  border-color: var(--olive);
+  background: var(--olive);
+  box-shadow: 0 0 6px var(--olive);
+}
+
+.relay-info { flex: 1; min-width: 0; }
+.relay-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--bone);
+}
+.relay-meta {
+  font-size: 10px;
+  color: var(--ash);
+  margin-top: 2px;
+}
+.relay-status {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.relay-node.active .relay-status { color: var(--amber-hi); }
+.relay-node.locked .relay-status { color: var(--olive); }
+
+.relay-link {
+  width: 1px;
+  height: 10px;
+  margin-left: 14px;
+  background: var(--border-mid);
+}
+
+.handshake-fingerprint {
+  margin-top: auto;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-dim);
+  background: #0c0e10;
+}
+.fp-label {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--ash);
+  margin-bottom: 4px;
+}
+.fp-hex {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  word-break: break-all;
+}
+
+.uplink-log {
+  height: 220px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--bone);
+}
+.uplink-log-line {
+  display: flex;
+  gap: 8px;
+}
+.uplink-log-ts { color: var(--muted); flex-shrink: 0; }
+.uplink-log-ok { color: var(--olive); }
+.uplink-log-amber { color: var(--amber-hi); }
+
+.uplink-signal-box {
+  border-top: 1px solid var(--border-dim);
+  background: #0a0c0d;
+  padding: 6px;
+}
+#uplink-signal-canvas {
+  width: 100%;
+  height: 72px;
+  display: block;
+}
+
+.uplink-footer {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border-dim);
+  background: #101214;
+}
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-mid);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--amber-dim), var(--amber-hi));
+  transition: width 0.2s linear;
+}
+.uplink-footer-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   STAGE 2: CLEARANCE LOGIN
+   ========================================================================== */
+.login-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-card {
+  position: relative;
+  width: min(940px, 95vw);
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+}
+
+.login-emblem-col {
+  padding: 26px 24px;
+  background: linear-gradient(180deg, rgba(229, 164, 53, 0.08), rgba(14, 16, 18, 0.96) 55%);
+  border-right: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.login-agency-name {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--amber-hi);
+  line-height: 1.05;
+  max-width: 100%;
+}
+.login-agency-dept {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--bone);
+  margin-top: 4px;
+}
+.login-agency-ministry {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ash);
+  margin-top: 3px;
+}
+
+.circuit-summary {
+  width: 100%;
+  margin-top: 18px;
+  padding: 10px 12px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-dim);
+  font-size: 10px;
+  text-align: left;
+}
+.cs-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+}
+.cs-row:last-child { border-bottom: none; }
+.cs-row span:first-child { color: var(--ash); letter-spacing: 0.1em; }
+
+.osa-notice {
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: left;
+}
+.osa-head {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--crimson-hi);
+  margin-bottom: 5px;
+}
+.osa-notice p {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--ash);
+  letter-spacing: 0.04em;
+}
+
+.login-form-col {
+  display: flex;
+  flex-direction: column;
+}
+
+#login-form {
+  padding: 22px 26px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.field-group label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ash);
+  margin-bottom: 6px;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-mid);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input-wrap:focus-within {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber-dim);
+}
+.input-prefix {
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber);
+  border-right: 1px solid var(--border-dim);
+}
+.input-wrap input,
+.input-wrap select {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 10px 12px;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.input-wrap select option {
+  background: var(--bg-panel);
+  color: var(--bone);
+}
+
+.token-verify-box {
+  padding: 12px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-dim);
+}
+.biometric-grid {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#biometric-canvas {
+  background: #090b0c;
+  border: 1px solid var(--border-mid);
+  flex-shrink: 0;
+}
+.biometric-readout {
+  flex: 1;
+  font-size: 10px;
+  line-height: 1.75;
+  color: var(--ash);
+}
+.bio-line span {
+  color: var(--amber);
+  font-weight: 600;
+}
+.bio-bar-track {
+  margin-top: 6px;
+  height: 5px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-dim);
+}
+.bio-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--amber-hi);
+  transition: width 0.18s linear;
+}
+
+.login-error {
+  padding: 9px 12px;
+  background: var(--crimson-wash);
+  border: 1px solid var(--crimson);
+  color: var(--crimson-hi);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  animation: shake 0.32s ease;
+}
+
+.login-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.login-actions .btn-primary { flex: 1; }
+
+.login-footnote {
+  margin-top: auto;
+  padding: 8px 26px;
+  border-top: 1px solid var(--border-dim);
+  background: #0d0f11;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   STAGE 3: BLACKTHORNE OS DESKTOP
+   ========================================================================== */
+.os-topbar {
+  height: 38px;
+  background: #101214;
+  border-bottom: 1px solid var(--border-amber);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.topbar-left, .topbar-center, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.os-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.os-brand-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--amber-hi);
+}
+.os-brand-ver {
+  font-size: 9.5px;
+  color: var(--ash);
+  letter-spacing: 0.06em;
+}
+
+.topbar-pill {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  padding: 3px 7px;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pill-crimson {
+  color: var(--crimson-hi);
+  background: var(--crimson-wash);
+}
+.pill-amber {
+  color: var(--amber-hi);
+  background: var(--amber-wash);
+  cursor: pointer;
+}
+.pill-amber.threat-red {
+  color: var(--crimson-hi);
+  background: var(--crimson-wash);
+  border-color: var(--crimson-hi);
+}
+
+.topbar-operator {
+  font-size: 10px;
+  color: var(--bone);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.circuit-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  color: var(--bone);
+  white-space: nowrap;
+}
+
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.led-green {
+  background: var(--olive);
+  box-shadow: 0 0 6px var(--olive);
+}
+.led-amber-on {
+  background: var(--amber-hi);
+  box-shadow: 0 0 7px var(--amber-hi);
+}
+
+.telemetry-mini {
+  display: flex;
+  gap: 8px;
+  font-size: 9.5px;
+  color: var(--ash);
+  white-space: nowrap;
+}
+.telemetry-mini strong {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.zulu-clock {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--amber-hi);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 4px 7px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  color: var(--ash);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber-hi);
+}
+.icon-btn.active {
+  border-color: var(--amber);
+  color: var(--amber-hi);
+  background: var(--amber-wash);
+}
+
+/* OS Body */
+.os-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left Tactical Dock */
+.os-dock {
+  width: 174px;
+  background: #0d0f11;
+  border-right: 1px solid var(--border-dim);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.dock-section-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  padding: 4px 6px 2px;
+}
+
+.dock-btn {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-left: 2px solid transparent;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+.dock-btn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-mid);
+}
+.dock-btn.active {
+  background: rgba(229, 164, 53, 0.11);
+  border-color: var(--border-amber);
+  border-left: 3px solid var(--amber-hi);
+}
+.dock-num {
+  grid-row: span 2;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+}
+.dock-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+}
+.dock-sub {
+  font-size: 9px;
+  color: var(--ash);
+  letter-spacing: 0.08em;
+}
+
+.dock-divider {
+  height: 1px;
+  background: var(--border-dim);
+  margin: 6px 0;
+}
+
+.dock-action {
+  padding: 7px 9px;
+  background: #141719;
+  border: 1px solid var(--border-mid);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-align: left;
+  cursor: pointer;
+}
+.dock-action:hover {
+  background: var(--amber-wash);
+  border-color: var(--amber);
+}
+.dock-action-danger {
+  color: var(--crimson-hi);
+  border-color: rgba(207, 67, 58, 0.45);
+}
+.dock-action-danger:hover {
+  background: var(--crimson-wash);
+  border-color: var(--crimson-hi);
+}
+
+.dock-footer {
+  margin-top: auto;
+  padding: 8px 6px 2px;
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dock-meter {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+}
+
+/* ==========================================================================
+   TILING WORKSPACE LAYOUTS
+   ========================================================================== */
+.os-workspace {
+  flex: 1;
+  padding: 8px;
+  gap: 8px;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-void);
+}
+
+.os-pane {
+  display: none;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.os-pane:focus-within {
+  border-color: var(--border-amber);
+}
+
+/* Workspace 01: Command 4-Pane Overview */
+.ws-command {
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.ws-command #pane-terminal,
+.ws-command #pane-sigint,
+.ws-command #pane-intrusion,
+.ws-command #pane-surveillance {
+  display: flex;
+}
+.ws-command .sigint-sidebar { display: none; }
+.ws-command .audio-intercept-panel { display: none; }
+.ws-command .cctv-grid { height: 100%; }
+.ws-command .packet-box { min-height: 92px; }
+.ws-command .hex-inspector { display: none; }
+.ws-command #btn-map-global,
+.ws-command #btn-map-europe,
+.ws-command #btn-cctv-grid,
+.ws-command #btn-reset-breach { display: none; }
+.ws-command .mini-select { max-width: 145px; }
+
+/* Single-Focus Workspaces */
+.ws-terminal,
+.ws-sigint,
+.ws-intrusion,
+.ws-dossiers,
+.ws-surveillance {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.ws-terminal #pane-terminal { display: flex; }
+.ws-sigint #pane-sigint { display: flex; }
+.ws-intrusion #pane-intrusion { display: flex; }
+.ws-dossiers #pane-dossiers { display: flex; }
+.ws-surveillance #pane-surveillance { display: flex; }
+
+/* Pane Chrome */
+.pane-header {
+  height: 30px;
+  padding: 0 9px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pane-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--bone);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pane-id {
+  color: var(--amber);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pane-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.mini-btn {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 6px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  color: var(--ash);
+  cursor: pointer;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mini-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber-hi);
+}
+.mini-btn.active, .mini-btn.btn-accent {
+  background: var(--amber-wash);
+  border-color: var(--amber);
+  color: var(--amber-hi);
+}
+
+.mini-select, .mini-input {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 3px 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-mid);
+  color: var(--bone);
+  outline: none;
+}
+.mini-select:focus, .mini-input:focus {
+  border-color: var(--amber);
+}
+
+.pane-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 9px;
+  background: #14171a;
+  border-bottom: 1px solid var(--border-dim);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   MODULE 1: EXPLOIT TERMINAL
+   ========================================================================== */
+.terminal-layout {
+  background: #0a0c0d;
+}
+.terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  outline: none;
+}
+.term-line { margin-bottom: 2px; }
+.term-cmd { color: var(--amber-hi); font-weight: 600; }
+.term-ok { color: var(--olive); }
+.term-warn { color: var(--amber); }
+.term-err { color: var(--crimson-hi); }
+.term-dim { color: var(--ash); }
+.term-cyan { color: var(--slate-cyan); }
+
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #101315;
+  border-top: 1px solid var(--border-dim);
+}
+.term-prompt {
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  caret-color: var(--amber-hi);
+}
+
+/* ==========================================================================
+   MODULE 2: SIGINT MAP
+   ========================================================================== */
+.sigint-layout {
+  flex-direction: row;
+  background: #0a0c0e;
+}
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#sigint-map-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+.map-hud-tl, .map-hud-bl {
+  position: absolute;
+  left: 10px;
+  padding: 6px 9px;
+  background: rgba(11, 13, 15, 0.85);
+  border: 1px solid var(--border-dim);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+.map-hud-tl { top: 10px; line-height: 1.6; }
+.map-hud-bl { bottom: 10px; color: var(--amber); }
+
+.sigint-sidebar {
+  width: 245px;
+  border-left: 1px solid var(--border-dim);
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+.node-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.node-card {
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.node-card:hover {
+  border-color: var(--amber-dim);
+}
+.node-card.is-target {
+  border-color: var(--crimson-hi);
+  background: var(--crimson-wash);
+}
+.node-card.is-hop {
+  border-color: var(--amber);
+  background: var(--amber-wash);
+}
+.node-card-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--bone);
+}
+.node-card-meta {
+  font-size: 9px;
+  color: var(--ash);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   MODULE 3: INTRUSION & CIPHER SUITE
+   ========================================================================== */
+.intrusion-layout {
+  padding: 8px;
+  gap: 8px;
+  background: var(--bg-base);
+}
+.intrusion-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.firewall-box, .cipher-box, .packet-box {
+  border: 1px solid var(--border-dim);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fw-layers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px;
+}
+.fw-node {
+  padding: 7px 6px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.fw-node:hover { border-color: var(--amber); }
+.fw-node.probing {
+  border-color: var(--amber-hi);
+  background: var(--amber-wash);
+}
+.fw-node.bypassed {
+  border-color: var(--olive);
+  background: var(--olive-wash);
+}
+.fw-node-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--bone);
+}
+.fw-node-state {
+  font-size: 8.5px;
+  margin-top: 3px;
+  color: var(--ash);
+}
+.fw-node.probing .fw-node-state { color: var(--amber-hi); }
+.fw-node.bypassed .fw-node-state { color: var(--olive); }
+
+.breach-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 8px;
+  font-size: 10px;
+  color: var(--amber);
+}
+
+.cipher-matrix {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  padding: 8px;
+  font-size: 10px;
+  text-align: center;
+}
+.cipher-cell {
+  padding: 4px 2px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-dim);
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
+}
+.cipher-cell.cracking {
+  color: var(--amber-hi);
+  border-color: var(--amber-dim);
+}
+.cipher-cell.locked {
+  color: #0b0c0d;
+  background: var(--amber);
+  border-color: var(--amber-hi);
+  font-weight: 700;
+}
+.cipher-key-out {
+  padding: 5px 8px;
+  border-top: 1px solid var(--border-dim);
+  font-size: 9.5px;
+  color: var(--olive);
+  background: #0d100e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.packet-box {
+  flex: 1;
+}
+.packet-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  min-height: 0;
+}
+.ws-command .packet-split {
+  grid-template-columns: 1fr;
+}
+.packet-stream {
+  overflow-y: auto;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+.pkt-row {
+  display: grid;
+  grid-template-columns: 62px 46px 1fr 56px;
+  gap: 6px;
+  padding: 3px 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+.pkt-row:hover, .pkt-row.selected {
+  background: var(--amber-wash);
+}
+.pkt-proto { color: var(--amber); font-weight: 600; }
+.pkt-flag { text-align: right; color: var(--olive); }
+.pkt-flag.alert { color: var(--crimson-hi); }
+
+.hex-inspector {
+  border-left: 1px solid var(--border-dim);
+  background: #0b0d0e;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.hex-head {
+  padding: 4px 8px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+  border-bottom: 1px solid var(--border-dim);
+}
+#hex-dump {
+  margin: 0;
+  padding: 8px;
+  flex: 1;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--bone);
+}
+
+/* ==========================================================================
+   MODULE 4: CLASSIFIED DOSSIER VAULT
+   ========================================================================== */
+.dossiers-layout {
+  flex-direction: row;
+  background: var(--bg-base);
+}
+.dossier-list {
+  width: 280px;
+  border-right: 1px solid var(--border-dim);
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dossier-item {
+  padding: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--border-mid);
+  cursor: pointer;
+}
+.dossier-item:hover { border-color: var(--amber-dim); }
+.dossier-item.active {
+  background: rgba(229, 164, 53, 0.1);
+  border-color: var(--amber);
+  border-left-color: var(--amber-hi);
+}
+.di-code {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+.di-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bone);
+  margin: 3px 0;
+}
+.di-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ash);
+}
+
+.dossier-viewer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 26px;
+  background:
+    linear-gradient(180deg, rgba(229, 164, 53, 0.04), transparent 160px),
+    #0e1012;
+}
+.dv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-amber);
+}
+.dv-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--crimson-hi);
+  color: var(--crimson-hi);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+.dv-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 0.12em;
+  color: var(--amber-hi);
+}
+.dv-subtitle {
+  font-size: 11px;
+  color: var(--ash);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+.dv-portrait {
+  width: 116px;
+  height: 132px;
+  background: #0a0c0d;
+  border: 1px solid var(--border-amber);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dv-portrait svg {
+  width: 88px;
+  height: 98px;
+  color: var(--amber);
+}
+.dv-portrait-tag {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+  margin-top: 4px;
+}
+
+.dv-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.dv-kv {
+  padding: 8px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+}
+.dv-kv-label {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+}
+.dv-kv-val {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bone);
+  margin-top: 3px;
+}
+
+.dv-section {
+  margin-top: 16px;
+}
+.dv-section h4 {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 4px;
+}
+.dv-body-text {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--bone);
+}
+
+/* Interactive Redacted Spans */
+.redacted {
+  display: inline-block;
+  background: var(--bone);
+  color: transparent;
+  padding: 0 6px;
+  cursor: pointer;
+  border: 1px solid var(--amber-dim);
+  transition: background 0.25s, color 0.25s;
+  position: relative;
+}
+.redacted::after {
+  content: 'REDACTED // CLICK';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: #0b0c0d;
+  font-weight: 700;
+}
+.redacted.revealed {
+  background: rgba(229, 164, 53, 0.18);
+  color: var(--amber-hi);
+  border-color: var(--amber);
+}
+.redacted.revealed::after {
+  content: none;
+}
+
+.dv-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   MODULE 5: SURVEILLANCE CCTV & AUDIO INTERCEPT
+   ========================================================================== */
+.surveillance-layout {
+  padding: 8px;
+  gap: 8px;
+  background: var(--bg-base);
+}
+.cctv-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+}
+.cctv-grid.single-cam {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.cctv-grid.single-cam .cctv-cell {
+  display: none;
+}
+.cctv-grid.single-cam .cctv-cell.focused {
+  display: block;
+}
+
+.cctv-cell {
+  position: relative;
+  background: #070809;
+  border: 1px solid var(--border-mid);
+  overflow: hidden;
+  cursor: pointer;
+}
+.cctv-cell:hover {
+  border-color: var(--amber);
+}
+.cctv-cell canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cctv-label {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  max-width: calc(100% - 96px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 6px;
+  background: rgba(9, 10, 11, 0.78);
+  border: 1px solid rgba(229, 164, 53, 0.35);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--amber-hi);
+}
+.cctv-rec {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  background: rgba(9, 10, 11, 0.78);
+  font-size: 8.5px;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.rec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crimson-hi);
+  animation: pulse-dot 1s infinite alternate;
+}
+
+.audio-intercept-panel {
+  height: 136px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+}
+.audio-controls-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.filter-slider-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--ash);
+}
+.filter-slider-label input[type="range"] {
+  width: 90px;
+  accent-color: var(--amber);
+}
+.audio-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 8px;
+  padding: 8px;
+}
+#audio-wave-canvas {
+  width: 100%;
+  height: 100%;
+  background: #090b0c;
+  border: 1px solid var(--border-dim);
+  display: block;
+}
+.audio-transcript {
+  background: #0a0c0d;
+  border: 1px solid var(--border-dim);
+  padding: 6px 8px;
+  overflow-y: auto;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.tr-line { margin-bottom: 3px; }
+.tr-speaker { color: var(--amber); font-weight: 700; }
+
+/* ==========================================================================
+   MODALS (FLASH ALERT & DIRECTOR SHEET)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(4, 5, 6, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.flash-alert-box {
+  width: min(580px, 92vw);
+  background: #140d0d;
+  border: 2px solid var(--crimson-hi);
+  box-shadow: 0 0 50px rgba(207, 67, 58, 0.38);
+}
+.flash-banner {
+  padding: 8px 16px;
+  background: var(--crimson);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-align: center;
+  animation: flash-pulse 0.9s infinite alternate;
+}
+.flash-body { padding: 20px 22px; }
+.flash-code {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--crimson-hi);
+}
+.flash-title {
+  margin: 6px 0 10px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+}
+.flash-desc {
+  margin: 0 0 18px;
+  color: var(--bone);
+  line-height: 1.6;
+}
+.flash-desc code {
+  color: var(--amber-hi);
+  background: rgba(255, 255, 255, 0.07);
+  padding: 1px 5px;
+}
+.flash-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.director-box {
+  width: min(820px, 94vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--amber);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+}
+.director-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  padding: 18px 20px;
+}
+.director-col h3 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--amber-hi);
+}
+.hotkey-list {
+  margin: 0;
+  padding-left: 16px;
+  line-height: 1.85;
+  color: var(--bone);
+  font-size: 11px;
+}
+.hotkey-list kbd, .dir-note kbd {
+  background: var(--bg-void);
+  border: 1px solid var(--amber-dim);
+  padding: 1px 5px;
+  color: var(--amber-hi);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.dir-note {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--bone);
+}
+.dir-note code {
+  color: var(--amber);
+  background: var(--bg-void);
+  padding: 1px 4px;
+}
+
+/* Animations */
+@keyframes pulse-dot {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@keyframes flash-pulse {
+  from { background: #a82d25; }
+  to { background: #e34a40; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Responsive compactness for standard 1280px / 1366px laptops */
+@media (max-width: 1440px) {
+  .topbar-center .telemetry-mini { display: none; }
+  .os-brand-ver { display: none; }
+}
+@media (max-width: 1200px) {
+  .os-dock { width: 146px; }
+  .topbar-operator { display: none; }
+  .login-card { grid-template-columns: 270px 1fr; }
+}
+
+</style>
+</head>
+<body class="stage-uplink">
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       STAGE 1: ENCRYPTED PRIVATE CONNECTION HANDSHAKE
+       ========================================================= -->
+  <section id="stage-uplink" class="stage active" aria-label="Encrypted Private Connection Handshake">
+    <div class="classification-strip">
+      <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
+      <span>HM GOVERNMENT — SECRET OPERATIONS DEPARTMENT</span>
+      <span id="uplink-zulu">00:00:00.0 Z</span>
+    </div>
+
+    <div class="uplink-frame">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+
+      <div class="uplink-header">
+        <div class="crest-wrap">
+          <svg class="blackthorne-crest" viewBox="0 0 120 120" width="68" height="68" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="2" />
+            <polygon points="60,14 96,29 103,70 81,100 60,107 39,100 17,70 24,29" fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" />
+            <!-- Stylised Crown -->
+            <path d="M38,44 L44,29 L53,39 L60,24 L67,39 L76,29 L82,44 Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <line x1="36" y1="48" x2="84" y2="48" stroke="currentColor" stroke-width="1.5" />
+            <!-- Stylised Thorn Reticle & Blade -->
+            <circle cx="60" cy="72" r="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 3" />
+            <path d="M60,50 L64,72 L60,96 L56,72 Z" fill="currentColor" opacity="0.9" />
+            <path d="M38,72 L56,69 L60,72 L56,75 Z M82,72 L64,69 L60,72 L64,75 Z" fill="currentColor" opacity="0.85" />
+            <path d="M44,57 L50,63 M76,57 L70,63 M44,87 L50,81 M76,87 L70,81" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div class="uplink-title-group">
+          <div class="agency-kicker">HIS MAJESTY'S GOVERNMENT · CABINET OFFICE ANNEX</div>
+          <h1 class="agency-title">BLACKTHORNE</h1>
+          <div class="agency-sub">SECRET OPERATIONS DEPARTMENT // PRIVATE CIRCUIT GATEWAY v4.7</div>
+        </div>
+        <div class="uplink-meta">
+          <div>ASSET ID: <span>MOD-SOD-BT-0944</span></div>
+          <div>TEMPEST: <span class="status-ok">CLASS-A SHIELDED</span></div>
+          <div>CIPHER: <span>ML-KEM-1024 / X25519</span></div>
+        </div>
+      </div>
+
+      <div class="uplink-grid">
+        <!-- Left: Relay Chain Visualiser -->
+        <div class="uplink-panel">
+          <div class="panel-head">
+            <span>ENCRYPTED RELAY TOPOLOGY</span>
+            <span id="uplink-circuit-state" class="badge badge-amber">INITIALISING</span>
+          </div>
+          <div class="relay-chain" id="relay-chain">
+            <div class="relay-node" data-hop="0">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 01 · LONDON-VAUXHALL [GW-04]</div>
+                <div class="relay-meta">10.44.8.19 · FIBRE DARKLINE · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="1">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 02 · MENWITH-HILL [RELAY-7B]</div>
+                <div class="relay-meta">172.29.114.2 · UKUSA-ENC · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="2">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 03 · REYKJAVIK [SUBSEA-FARICE]</div>
+                <div class="relay-meta">185.220.41.9 · ZERO-LOG PROXY · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="3">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 04 · BLACKTHORNE-CORE [WHITEHALL-SUB]</div>
+                <div class="relay-meta">198.51.100.1 · AIR-GAP BRIDGE · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+          </div>
+
+          <div class="handshake-fingerprint">
+            <div class="fp-label">SESSION EPHEMERAL KEY FINGERPRINT</div>
+            <div class="fp-hex" id="uplink-fingerprint">0000:0000:0000:0000:0000:0000:0000:0000</div>
+          </div>
+        </div>
+
+        <!-- Right: Live Handshake Telemetry Log & Signal Canvas -->
+        <div class="uplink-panel">
+          <div class="panel-head">
+            <span>CRYPTOGRAPHIC HANDSHAKE LOG</span>
+            <span id="uplink-progress-pct" class="mono-num">0%</span>
+          </div>
+          <div class="uplink-log" id="uplink-log" aria-live="polite"></div>
+          <div class="uplink-signal-box">
+            <canvas id="uplink-signal-canvas" width="460" height="72"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="uplink-footer">
+        <div class="progress-track">
+          <div class="progress-fill" id="uplink-progress-bar"></div>
+        </div>
+        <div class="uplink-footer-row">
+          <span id="uplink-status-text">NEGOTIATING POST-QUANTUM PRIVATE TUNNEL...</span>
+          <button id="btn-uplink-proceed" class="btn-tac" type="button">ESTABLISH CLEARANCE GATEWAY &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAGE 2: BLACKTHORNE CLEARANCE LOGIN
+       ========================================================= -->
+  <section id="stage-login" class="stage" aria-label="Blackthorne Clearance Authentication">
+    <div class="classification-strip">
+      <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
+      <span>PRIVATE CIRCUIT LOCKED · 4-HOP ONION · ZERO TRACE</span>
+      <span id="login-zulu">00:00:00.0 Z</span>
+    </div>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+
+        <div class="login-emblem-col">
+          <svg class="blackthorne-crest large" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="2" />
+            <polygon points="60,14 96,29 103,70 81,100 60,107 39,100 17,70 24,29" fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" />
+            <path d="M38,44 L44,29 L53,39 L60,24 L67,39 L76,29 L82,44 Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <line x1="36" y1="48" x2="84" y2="48" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="60" cy="72" r="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 3" />
+            <path d="M60,50 L64,72 L60,96 L56,72 Z" fill="currentColor" opacity="0.9" />
+            <path d="M38,72 L56,69 L60,72 L56,75 Z M82,72 L64,69 L60,72 L64,75 Z" fill="currentColor" opacity="0.85" />
+            <path d="M44,57 L50,63 M76,57 L70,63 M44,87 L50,81 M76,87 L70,81" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <div class="login-agency-name">BLACKTHORNE</div>
+          <div class="login-agency-dept">SECRET OPERATIONS DEPARTMENT</div>
+          <div class="login-agency-ministry">HM GOVERNMENT · UNITED KINGDOM</div>
+
+          <div class="circuit-summary">
+            <div class="cs-row"><span>CIRCUIT</span><span class="status-ok">ESTABLISHED</span></div>
+            <div class="cs-row"><span>EXIT NODE</span><span>WHITEHALL-SUB-01</span></div>
+            <div class="cs-row"><span>LATENCY</span><span class="mono-num">14.2 ms</span></div>
+            <div class="cs-row"><span>HARDWARE KEY</span><span id="hw-token-state" class="status-amber">INSERTED · SLOT A</span></div>
+          </div>
+
+          <div class="osa-notice">
+            <div class="osa-head">OFFICIAL SECRETS ACT 1989 — SECTION 1</div>
+            <p>
+              THIS SYSTEM IS THE PROPERTY OF HIS MAJESTY'S GOVERNMENT. UNAUTHORISED ACCESS,
+              DISCLOSURE, OR RETENTION OF CLASSIFIED MATERIAL CONSTITUTES A CRIMINAL OFFENCE.
+              ALL KEYSTROKES, PACKETS, AND BIOMETRIC HASHES ARE AUDITED UNDER WARRANT BT-440.
+            </p>
+          </div>
+        </div>
+
+        <div class="login-form-col">
+          <div class="panel-head">
+            <span>OPERATIVE CLEARANCE VERIFICATION</span>
+            <span class="badge badge-crimson">STRAP 3</span>
+          </div>
+
+          <form id="login-form" autocomplete="off" spellcheck="false">
+            <div class="field-group">
+              <label for="input-operative-id">OPERATIVE IDENTIFIER // SERVICE CODE</label>
+              <div class="input-wrap">
+                <span class="input-prefix">ID&gt;</span>
+                <input
+                  id="input-operative-id"
+                  name="operativeId"
+                  type="text"
+                  placeholder="BT-049-KESTREL"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="input-passphrase">CLEARANCE PASSPHRASE // CIPHER KEY</label>
+              <div class="input-wrap">
+                <span class="input-prefix">KY&gt;</span>
+                <input
+                  id="input-passphrase"
+                  name="passphrase"
+                  type="password"
+                  placeholder="••••••••••••••••"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="select-compartment">COMPARTMENT ACCESS TIER</label>
+              <div class="input-wrap">
+                <span class="input-prefix">LV&gt;</span>
+                <select id="select-compartment" name="compartment">
+                  <option value="OMEGA-4">OMEGA-4 // ACTIVE CYBER OPERATIONS</option>
+                  <option value="STRAP-3">STRAP-3 // SIGNALS &amp; COVERT INTERCEPT</option>
+                  <option value="DIRECTORATE">DIRECTORATE // FULL EXECUTIVE OVERRIDE</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="token-verify-box" id="token-verify-box">
+              <div class="biometric-grid">
+                <canvas id="biometric-canvas" width="94" height="94"></canvas>
+                <div class="biometric-readout">
+                  <div class="bio-line">CRYPTO-TOKEN: <span id="bio-token-status">READY (FIDO2-MOD)</span></div>
+                  <div class="bio-line">PALM/RETINAL HASH: <span id="bio-hash">STANDBY</span></div>
+                  <div class="bio-line">CLEARANCE CHECK: <span id="bio-clearance">AWAITING CREDENTIALS</span></div>
+                  <div class="bio-bar-track"><div class="bio-bar-fill" id="bio-bar-fill"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="login-error-banner" class="login-error hidden" role="alert">
+              <span>&#9888; AUTHENTICATION REJECTED — INVALID CLEARANCE HASH // INCIDENT LOGGED TO WHITEHALL</span>
+            </div>
+
+            <div class="login-actions">
+              <button type="submit" id="btn-authenticate" class="btn-tac btn-primary">
+                AUTHENTICATE &amp; MOUNT OS
+              </button>
+              <button type="button" id="btn-renegotiate" class="btn-tac btn-ghost">
+                RENEGOTIATE TUNNEL
+              </button>
+            </div>
+          </form>
+
+          <div class="login-footnote">
+            <span>NODE: BT-GW-LDN-09</span>
+            <span>TERMINAL: HARDENED-TTY0</span>
+            <span>AUDIT: ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAGE 3: BLACKTHORNE OS DESKTOP
+       ========================================================= -->
+  <section id="stage-desktop" class="stage" aria-label="Blackthorne Tactical Operating System">
+    <!-- Top Tactical Telemetry Bar -->
+    <header class="os-topbar">
+      <div class="topbar-left">
+        <div class="os-brand">
+          <svg class="blackthorne-crest mini" viewBox="0 0 120 120" width="22" height="22" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="4" />
+            <path d="M60,34 L66,68 L60,96 L54,68 Z" fill="currentColor" />
+            <path d="M36,68 L54,64 L60,68 L54,72 Z M84,68 L66,64 L60,68 L66,72 Z" fill="currentColor" />
+          </svg>
+          <span class="os-brand-name">BLACKTHORNE</span>
+          <span class="os-brand-ver">SOD-OS 4.7.2</span>
+        </div>
+        <span class="topbar-pill pill-crimson">TOP SECRET // STRAP 3</span>
+        <span class="topbar-operator" id="topbar-operator">OP: BT-049-KESTREL</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="circuit-chip">
+          <span class="led led-green"></span>
+          <span>4-HOP VPN</span>
+          <span class="dim">|</span>
+          <span id="topbar-route">LDN &rarr; MWH &rarr; REK &rarr; WHL</span>
+        </div>
+        <div class="telemetry-mini">
+          <span>CPU <strong id="stat-cpu" class="mono-num">34%</strong></span>
+          <span>MEM <strong id="stat-mem" class="mono-num">6.4G</strong></span>
+          <span>TX/RX <strong id="stat-net" class="mono-num">48.2 MB/s</strong></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
+        <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
+        <div class="topbar-controls">
+          <button id="btn-magic-led" class="icon-btn" type="button" title="Movie-Magic Keystroke Assist (F2)">
+            <span class="led" id="magic-led-dot"></span><span>ASSIST</span>
+          </button>
+          <button id="btn-audio-toggle" class="icon-btn" type="button" title="Toggle Tactical Audio (Alt+S)">AUDIO: OFF</button>
+          <button id="btn-director-help" class="icon-btn" type="button" title="Director Control Sheet (F1)">F1</button>
+          <button id="btn-take-reset" class="icon-btn" type="button" title="Reset Take to Handshake (F9)">&#8634;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main OS Shell: Left Tactical Dock + Tiling Workspace -->
+    <div class="os-body">
+      <nav class="os-dock" aria-label="Workspace Modules">
+        <div class="dock-section-label">WORKSPACES</div>
+        <button class="dock-btn active" data-workspace="command" type="button">
+          <span class="dock-num">01</span>
+          <span class="dock-label">COMMAND GRID</span>
+          <span class="dock-sub">4-PANE OPS</span>
+        </button>
+        <button class="dock-btn" data-workspace="terminal" type="button">
+          <span class="dock-num">02</span>
+          <span class="dock-label">EXPLOIT SHELL</span>
+          <span class="dock-sub">ROOT CONSOLE</span>
+        </button>
+        <button class="dock-btn" data-workspace="sigint" type="button">
+          <span class="dock-num">03</span>
+          <span class="dock-label">SIGINT MAP</span>
+          <span class="dock-sub">PROXY &amp; TRACK</span>
+        </button>
+        <button class="dock-btn" data-workspace="intrusion" type="button">
+          <span class="dock-num">04</span>
+          <span class="dock-label">CIPHER SUITE</span>
+          <span class="dock-sub">BREACH &amp; HEX</span>
+        </button>
+        <button class="dock-btn" data-workspace="dossiers" type="button">
+          <span class="dock-num">05</span>
+          <span class="dock-label">INTEL VAULT</span>
+          <span class="dock-sub">STRAP-3 FILES</span>
+        </button>
+        <button class="dock-btn" data-workspace="surveillance" type="button">
+          <span class="dock-num">06</span>
+          <span class="dock-label">OPTICS &amp; COMMS</span>
+          <span class="dock-sub">CCTV + AUDIO</span>
+        </button>
+
+        <div class="dock-divider"></div>
+        <div class="dock-section-label">QUICK ACTIONS</div>
+        <button class="dock-action" id="btn-quick-breach" type="button">&#9656; LAUNCH BREACH</button>
+        <button class="dock-action" id="btn-quick-trace" type="button">&#9678; TRACE TARGET</button>
+        <button class="dock-action dock-action-danger" id="btn-quick-alert" type="button">&#9888; FLASH INTERCEPT</button>
+
+        <div class="dock-footer">
+          <div class="dock-meter">
+            <span>ZERO-TRACE</span>
+            <span class="status-ok">ACTIVE</span>
+          </div>
+          <div class="dock-meter">
+            <span>KERNEL</span>
+            <span>6.11-MOD</span>
+          </div>
+          <div class="dock-meter">
+            <span>WARRANT</span>
+            <span>BT-440</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Workspace Canvas (CSS Grid rearranges panes per active workspace!) -->
+      <main id="os-workspace" class="os-workspace ws-command">
+        <!-- PANE 1: INTERACTIVE EXPLOIT TERMINAL -->
+        <section class="os-pane" id="pane-terminal" data-pane="terminal">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-01</span>
+              <span>BLACKTHORNE EXPLOIT SHELL // TTY-0</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn" id="btn-term-script" type="button" title="Run Sample Intrusion Payload">RUN PAYLOAD</button>
+              <button class="mini-btn" id="btn-term-clear" type="button">CLEAR</button>
+              <button class="mini-btn pane-expand-btn" data-expand="terminal" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content terminal-layout">
+            <div class="terminal-output" id="terminal-output" tabindex="0"></div>
+            <div class="terminal-input-row">
+              <span class="term-prompt" id="term-prompt">kestrel@blackthorne:~/ops#</span>
+              <input
+                type="text"
+                id="terminal-input"
+                class="term-input"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Type command (help, scan, trace, decrypt, inject, exfil, cctv)..."
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- PANE 2: GLOBAL PROXY & SIGINT TARGET MAP -->
+        <section class="os-pane" id="pane-sigint" data-pane="sigint">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-02</span>
+              <span>SIGINT RELAY &amp; TARGET TRACKING</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn active" id="btn-map-global" type="button">GLOBAL</button>
+              <button class="mini-btn" id="btn-map-europe" type="button">UK / EUR</button>
+              <button class="mini-btn" id="btn-map-reroute" type="button">REROUTE HOPS</button>
+              <button class="mini-btn" id="btn-map-ping" type="button">TRACE LOCK</button>
+              <button class="mini-btn pane-expand-btn" data-expand="sigint" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content sigint-layout">
+            <div class="map-stage">
+              <canvas id="sigint-map-canvas"></canvas>
+              <div class="map-hud-tl">
+                <div>SAT LINK: <span class="status-ok">SKYNET-5D LOCKED</span></div>
+                <div>TARGET: <span id="map-target-label" class="status-amber">MOSCOW-CORE-07 [55.7558°N, 37.6173°E]</span></div>
+              </div>
+              <div class="map-hud-bl" id="map-hop-readout">
+                ROUTE: LDN-VAUXHALL &rarr; MENWITH-HILL &rarr; REYKJAVIK &rarr; ZURICH &rarr; MOSCOW-CORE-07
+              </div>
+            </div>
+            <aside class="sigint-sidebar">
+              <div class="sub-head">ACTIVE NODES (CLICK TO TARGET)</div>
+              <div class="node-list" id="sigint-node-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANE 3: LIVE INTRUSION & CIPHER CRACKER SUITE -->
+        <section class="os-pane" id="pane-intrusion" data-pane="intrusion">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-03</span>
+              <span>INTRUSION &amp; CIPHER SUITE</span>
+            </div>
+            <div class="pane-tools">
+              <select id="intrusion-target-select" class="mini-select" aria-label="Intrusion Target">
+                <option value="0">KREMLIN-SAT-UPLINK [194.84.22.14]</option>
+                <option value="1">GENEVA-SWIFT-VAULT [185.40.91.202]</option>
+                <option value="2">KALININGRAD-SIGINT [91.198.174.44]</option>
+                <option value="3">PORT-DOVER-SCADA [10.88.210.7]</option>
+              </select>
+              <button class="mini-btn btn-accent" id="btn-execute-breach" type="button">EXECUTE BREACH</button>
+              <button class="mini-btn" id="btn-reset-breach" type="button">RESET</button>
+              <button class="mini-btn pane-expand-btn" data-expand="intrusion" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content intrusion-layout">
+            <div class="intrusion-top">
+              <div class="firewall-box">
+                <div class="sub-head">
+                  <span>FIREWALL LAYER BYPASS</span>
+                  <span id="breach-status-badge" class="badge badge-amber">STANDBY</span>
+                </div>
+                <div class="fw-layers" id="fw-layers"></div>
+                <div class="breach-progress-row">
+                  <div class="progress-track"><div class="progress-fill" id="breach-progress-bar"></div></div>
+                  <span id="breach-pct" class="mono-num">0%</span>
+                </div>
+              </div>
+
+              <div class="cipher-box">
+                <div class="sub-head">
+                  <span>AES-256 / RSA-4096 KEY MATRIX</span>
+                  <span id="cipher-rate" class="mono-num">0.00 MH/s</span>
+                </div>
+                <div class="cipher-matrix" id="cipher-matrix"></div>
+                <div class="cipher-key-out" id="cipher-key-out">KEY: [ LOCKED — AWAITING INJECTION ]</div>
+              </div>
+            </div>
+
+            <div class="packet-box">
+              <div class="sub-head">
+                <span>LIVE PACKET INTERCEPT STREAM</span>
+                <span id="packet-count" class="mono-num">0 PKTS</span>
+              </div>
+              <div class="packet-split">
+                <div class="packet-stream" id="packet-stream"></div>
+                <div class="hex-inspector">
+                  <div class="hex-head">PAYLOAD HEX INSPECTOR</div>
+                  <pre id="hex-dump">Select any intercepted packet or execute breach to inspect memory frames...</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANE 4: CLASSIFIED DOSSIER & INTELLIGENCE VAULT -->
+        <section class="os-pane" id="pane-dossiers" data-pane="dossiers">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-04</span>
+              <span>CLASSIFIED DOSSIERS // UK EYES ONLY</span>
+            </div>
+            <div class="pane-tools">
+              <input type="text" id="dossier-search" class="mini-input" placeholder="FILTER ARCHIVE..." />
+              <button class="mini-btn" id="btn-declassify-all" type="button">DECLASSIFY ALL</button>
+              <button class="mini-btn pane-expand-btn" data-expand="dossiers" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content dossiers-layout">
+            <aside class="dossier-list" id="dossier-list"></aside>
+            <article class="dossier-viewer" id="dossier-viewer"></article>
+          </div>
+        </section>
+
+        <!-- PANE 5: SURVEILLANCE / CCTV & AUDIO INTERCEPT -->
+        <section class="os-pane" id="pane-surveillance" data-pane="surveillance">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-05</span>
+              <span>OPTICS SURVEILLANCE &amp; SIGINT AUDIO</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn active" data-optics="amber" type="button">AMBER-NV</button>
+              <button class="mini-btn" data-optics="thermal" type="button">FLIR</button>
+              <button class="mini-btn" data-optics="mono" type="button">RAW-BW</button>
+              <button class="mini-btn" id="btn-cctv-grid" type="button">4-CAM GRID</button>
+              <button class="mini-btn pane-expand-btn" data-expand="surveillance" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content surveillance-layout">
+            <div class="cctv-grid" id="cctv-grid">
+              <div class="cctv-cell" data-cam="0">
+                <canvas id="cctv-canvas-0" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-01 // VAUXHALL CROSS NORTH</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="1">
+                <canvas id="cctv-canvas-1" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-02 // CANARY WHARF GARAGE B2</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="2">
+                <canvas id="cctv-canvas-2" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-03 // HEATHROW CARGO T4 GATE</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="3">
+                <canvas id="cctv-canvas-3" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-04 // WHITEHALL ANNEX PERIMETER</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+            </div>
+
+            <div class="audio-intercept-panel">
+              <div class="sub-head">
+                <span>LIVE VOICE INTERCEPT · FREQ 438.925 MHz [ENCRYPTED DMR]</span>
+                <div class="audio-controls-inline">
+                  <button class="mini-btn active" id="btn-intercept-play" type="button">&#9646;&#9646; LIVE</button>
+                  <label class="filter-slider-label">
+                    NOISE FILTER
+                    <input type="range" id="intercept-filter" min="0" max="100" value="72" />
+                  </label>
+                </div>
+              </div>
+              <div class="audio-body">
+                <canvas id="audio-wave-canvas" width="480" height="76"></canvas>
+                <div class="audio-transcript" id="audio-transcript"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PRIORITY FLASH INTERCEPT OVERLAY (F4)
+       ========================================================= -->
+  <div id="flash-alert-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+    <div class="flash-alert-box">
+      <div class="flash-banner">FLASH // PRIORITY INTERCEPT // UK EYES ONLY</div>
+      <div class="flash-body">
+        <div class="flash-code">ALERT REF: BT-FLASH-904 // COUNTER-INTRUSION DETECTED</div>
+        <h2 class="flash-title">UNAUTHORISED SIGNAL TRACE ON NODE REYKJAVIK-03</h2>
+        <p class="flash-desc">
+          Hostile packet probe originated from <code>194.84.22.14</code> targeting active Blackthorne
+          uplink circuit. Automated chaff injection armed. Recommend immediate hop rotation or
+          hard circuit purge.
+        </p>
+        <div class="flash-actions">
+          <button id="btn-flash-reroute" class="btn-tac btn-primary" type="button">ROTATE PROXY CHAIN &amp; DISMISS</button>
+          <button id="btn-flash-dismiss" class="btn-tac btn-ghost" type="button">ACKNOWLEDGE [ESC]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DIRECTOR'S FILM-SET CONTROL SHEET OVERLAY (F1)
+       ========================================================= -->
+  <div id="director-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="director-box">
+      <div class="panel-head">
+        <span>PRODUCTION / DIRECTOR CONTROL SHEET (NOT VISIBLE ON CAMERA)</span>
+        <button id="btn-close-director" class="mini-btn" type="button">CLOSE [ESC / F1]</button>
+      </div>
+      <div class="director-grid">
+        <div class="director-col">
+          <h3>FILM-SET HOTKEYS</h3>
+          <ul class="hotkey-list">
+            <li><kbd>F1</kbd> or <kbd>Alt+D</kbd> — Toggle this Director Control Sheet</li>
+            <li><kbd>F2</kbd> or <kbd>Alt+M</kbd> — Toggle <strong>Movie-Magic Auto-Type</strong> (actor can press any keys during Login or Terminal and realistic credentials/exploits type cleanly!)</li>
+            <li><kbd>F4</kbd> — Trigger dramatic <strong>FLASH Priority Intercept Alert</strong></li>
+            <li><kbd>F8</kbd> — Instant jump straight to OS Desktop (skip handshake/login)</li>
+            <li><kbd>F9</kbd> — <strong>Instant Take Reset</strong> back to Stage 1 Private Connection</li>
+            <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch workspaces cleanly without mouse</li>
+            <li><kbd>Alt+S</kbd> — Toggle subtle synthesized tactical sound effects</li>
+            <li><kbd>Shift+Enter</kbd> on Login — Trigger dramatic <strong>ACCESS DENIED</strong> take</li>
+          </ul>
+        </div>
+        <div class="director-col">
+          <h3>LOGIN &amp; TERMINAL CHEAT SHEET</h3>
+          <p class="dir-note">
+            <strong>Login Screen:</strong> Any Operative ID &amp; Passphrase works (e.g., <code>BT-049-KESTREL</code>). Type <code>DENY</code> or press <kbd>Shift+Enter</kbd> to trigger a realistic Access Denied rejection.
+          </p>
+          <p class="dir-note">
+            <strong>Interactive Terminal Commands:</strong><br />
+            <code>help</code>, <code>scan &lt;target&gt;</code>, <code>trace &lt;city&gt;</code>, <code>decrypt</code>,
+            <code>inject</code>, <code>exfil</code>, <code>intercept</code>, <code>dossier</code>,
+            <code>cctv</code>, <code>status</code>, <code>alert</code>, <code>purge</code>, <code>clear</code>
+          </p>
+          <p class="dir-note">
+            <strong>Tip for Filming:</strong> Press <kbd>F11</kbd> in your browser for full-screen kiosk framing with zero browser chrome.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function(){
+// === js/audio.js ===
+/**
+ * BLACKTHORNE OS — Synthesized Tactical Audio Engine (Web Audio API)
+ * Off by default for film-set sound-mixer safety; toggleable via Alt+S or topbar button.
+ */
+
+class TacticalAudio {
+  constructor() {
+    this.enabled = false;
+    this.ctx = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  setEnabled(flag) {
+    this.enabled = Boolean(flag);
+    if (this.enabled) {
+      this.ensureContext();
+      this.beep(660, 0.05, 'triangle', 0.05);
+    }
+    return this.enabled;
+  }
+
+  toggle() {
+    return this.setEnabled(!this.enabled);
+  }
+
+  beep(freq = 540, duration = 0.045, type = 'sine', gainLevel = 0.04, delay = 0) {
+    if (!this.enabled) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainLevel, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  keyClick() {
+    this.beep(980 + Math.random() * 180, 0.018, 'square', 0.015);
+  }
+
+  hopLock() {
+    this.beep(480, 0.055, 'triangle', 0.045, 0);
+    this.beep(720, 0.075, 'triangle', 0.045, 0.055);
+  }
+
+  cipherTick() {
+    this.beep(1150 + Math.random() * 240, 0.016, 'sine', 0.014);
+  }
+
+  accessGranted() {
+    this.beep(440, 0.09, 'triangle', 0.05, 0);
+    this.beep(554.37, 0.09, 'triangle', 0.05, 0.09);
+    this.beep(659.25, 0.16, 'triangle', 0.055, 0.18);
+  }
+
+  accessDenied() {
+    this.beep(185, 0.16, 'sawtooth', 0.06, 0);
+    this.beep(140, 0.24, 'sawtooth', 0.06, 0.18);
+  }
+
+  flashAlert() {
+    this.beep(780, 0.12, 'sawtooth', 0.05, 0);
+    this.beep(520, 0.12, 'sawtooth', 0.05, 0.14);
+    this.beep(780, 0.14, 'sawtooth', 0.05, 0.28);
+  }
+}
+
+const audio = new TacticalAudio();
+
+
+// === js/data.js ===
+/**
+ * BLACKTHORNE OS — Grounded UK Intelligence Lore & Simulation Data
+ */
+
+const SIGINT_NODES = [
+  { id: 'LDN', name: 'LONDON-VAUXHALL', role: 'HQ GATEWAY', lat: 51.487, lon: -0.124, ip: '10.44.8.19', country: 'UK', latency: 2 },
+  { id: 'CHEL', name: 'GCHQ-CHELTENHAM', role: 'SIGINT CORE', lat: 51.899, lon: -2.124, ip: '10.44.19.2', country: 'UK', latency: 5 },
+  { id: 'MWH', name: 'MENWITH-HILL', role: 'SATCOM RELAY', lat: 54.008, lon: -1.689, ip: '172.29.114.2', country: 'UK', latency: 7 },
+  { id: 'REK', name: 'REYKJAVIK-FARICE', role: 'DARK PROXY', lat: 64.146, lon: -21.942, ip: '185.220.41.9', country: 'IS', latency: 18 },
+  { id: 'ZRH', name: 'ZURICH-DARK-IX', role: 'ONION BRIDGE', lat: 47.376, lon: 8.541, ip: '185.40.91.202', country: 'CH', latency: 23 },
+  { id: 'CYP', name: 'AYIOS-NIKOLAOS', role: 'MED LISTENING', lat: 35.091, lon: 33.896, ip: '172.30.88.14', country: 'CY', latency: 36 },
+  { id: 'KAL', name: 'KALININGRAD-SIGINT', role: 'HOSTILE NODE', lat: 54.710, lon: 20.452, ip: '91.198.174.44', country: 'RU', latency: 41, hostile: true },
+  { id: 'MSK', name: 'MOSCOW-CORE-07', role: 'TARGET UPLINK', lat: 55.755, lon: 37.617, ip: '194.84.22.14', country: 'RU', latency: 49, hostile: true },
+  { id: 'NYC', name: 'NEW-YORK-CABLE-4', role: 'ATLANTIC TAP', lat: 40.712, lon: -74.006, ip: '198.51.100.77', country: 'US', latency: 68 },
+  { id: 'SGP', name: 'SINGAPORE-SEAMEWE', role: 'INDO-PAC RELAY', lat: 1.352, lon: 103.819, ip: '203.0.113.42', country: 'SG', latency: 142 }
+];
+
+const INTRUSION_TARGETS = [
+  {
+    name: 'KREMLIN-SAT-UPLINK',
+    ip: '194.84.22.14',
+    nodeId: 'MSK',
+    layers: ['PERIMETER WAF', 'GOST-R TUNNEL', 'HSM AUTH RING', 'KERNEL ROOT'],
+    finalKey: '7F9A-44C1-0E8B-D219-A40C-883F-1B92-CC04'
+  },
+  {
+    name: 'GENEVA-SWIFT-VAULT',
+    ip: '185.40.91.202',
+    nodeId: 'ZRH',
+    layers: ['TLS PINNING', 'SWIFT HSM GATE', 'LEDGER VAULT', 'AUDIT WIPE'],
+    finalKey: '4C12-99E0-FA31-77D4-09B1-5E2C-8F00-31AA'
+  },
+  {
+    name: 'KALININGRAD-SIGINT',
+    ip: '91.198.174.44',
+    nodeId: 'KAL',
+    layers: ['RF SCRAMBLER', 'DMR TRUNK', 'COMSEC MATRIX', 'DUMP BUFFER'],
+    finalKey: 'A03E-118F-C442-67B9-92D0-FE18-3341-7C6B'
+  },
+  {
+    name: 'PORT-DOVER-SCADA',
+    ip: '10.88.210.7',
+    nodeId: 'LDN',
+    layers: ['MODBUS GUARD', 'PLC WATCHDOG', 'MANIFEST DB', 'GATE OVERRIDE'],
+    finalKey: '19D4-82B7-550A-E319-44F2-0C88-61A3-90DF'
+  }
+];
+
+const DOSSIERS = [
+  {
+    id: 'BT-FILE-7741',
+    code: 'OP IRONCLAD // STRAP 3',
+    title: 'VIKTOR SOKOLOV',
+    classification: 'TOP SECRET // UK EYES ONLY',
+    status: 'ACTIVE TRACKING',
+    clearance: 'OMEGA-4',
+    location: 'LONDON / ZURICH CORRIDOR',
+    nodeId: 'MSK',
+    dob: '14 OCT 1978',
+    nationality: 'RUSSIAN FEDERATION / MALTA (PASSPORT)',
+    handler: 'DIR. A. CALDWELL (BLACKTHORNE)',
+    threat: 'CRITICAL — TIER 1',
+    portraitSeed: 'sokolov',
+    summary: [
+      'Former Signals Directorate cryptographer operating under diplomatic cover in Geneva before defecting to private state-backed cyber-mercenary consortium ',
+      { redacted: 'VANGUARD-NORTH (GRU UNIT 74455)' },
+      '. Intercepted cargo telemetry links Subject to an encrypted relay crate cleared through ',
+      { redacted: 'HEATHROW TERMINAL 4 BONDED BAY 19' },
+      ' at 03:14 UTC.'
+    ],
+    intel: [
+      'Financial audit via Zurich Dark-IX flagged three shell transfers totalling ',
+      { redacted: '£4,850,000 GBP via ZURICH-PRIVATE-902' },
+      ' routed to a UK parliamentary infrastructure contractor. Biometric match confirmed on ',
+      { redacted: 'CAM-02 CANARY WHARF GARAGE B2' },
+      ' within the last 18 minutes. Authorisation granted under Warrant BT-440 for live device compromise and silent exfiltration.'
+    ],
+    intercepts: [
+      '[02:41:09 Z] DMR-438.925: "Package cleared customs. Courier en route to Vauxhall drop."',
+      '[02:58:44 Z] SWIFT-MSG: Settlement ref #ZH-88412 released upon handshake token.',
+      '[03:11:18 Z] CELL-IMSI: Burner handset activated 400m north of Westminster Bridge.'
+    ]
+  },
+  {
+    id: 'BT-FILE-8019',
+    code: 'INTERCEPT // WHITEHALL-04',
+    title: 'MARCUS HARGREAVES',
+    classification: 'TOP SECRET // STRAP 3',
+    status: 'INTERNAL REVIEW',
+    clearance: 'DIRECTORATE',
+    location: 'WHITEHALL, LONDON SW1A',
+    nodeId: 'LDN',
+    dob: '03 MAR 1971',
+    nationality: 'UNITED KINGDOM',
+    handler: 'INTERNAL COUNTER-INTEL UNIT',
+    threat: 'HIGH — COMPROMISE RISK',
+    portraitSeed: 'hargreaves',
+    summary: [
+      'Deputy Permanent Under-Secretary Liaison to Cabinet Office Joint Intelligence Committee. Automated DLP audit detected anomalous off-hours access to ',
+      { redacted: 'BLACKTHORNE COMPARTMENT OMEGA-4' },
+      ' from an unregistered air-gapped terminal in ',
+      { redacted: 'OLD ADMIRALTY BUILDING SUB-BASEMENT 2' },
+      '.'
+    ],
+    intel: [
+      'Cross-referencing travel manifests indicates undeclared 14-hour stopover in ',
+      { redacted: 'VIENNA (SCHWECHAT PRIVATE HANGAR 4)' },
+      ' matching Sokolov courier flight telemetry. Do not alert Metropolitan Police or MI5 Box 500 until Blackthorne forensic dump completes.'
+    ],
+    intercepts: [
+      '[23:18:02 Z] BADGE-LOG: Card #WH-0192 swiped at Annex North Gate — outside duty hours.',
+      '[23:24:51 Z] USB-AUDIT: Unauthorised Kingston encrypted volume mounted for 42 seconds.'
+    ]
+  },
+  {
+    id: 'BT-FILE-3310',
+    code: 'ASSET // KESTREL-9',
+    title: 'ELENA VANCE (FIELD ASSET)',
+    classification: 'SECRET // BLACKTHORNE',
+    status: 'DEEP COVER — LIVE',
+    clearance: 'STRAP-3',
+    location: 'ZURICH / BAHNHOFSTRASSE',
+    nodeId: 'ZRH',
+    dob: '29 JUL 1986',
+    nationality: 'UNITED KINGDOM / SWISS RESIDENT',
+    handler: 'BT-049-KESTREL',
+    threat: 'FRIENDLY ASSET — PROTECT',
+    portraitSeed: 'vance',
+    summary: [
+      'Blackthorne deep-cover financial auditor embedded within ',
+      { redacted: 'HELVETIA SOVEREIGN CLEARING HOUSE' },
+      '. Provides direct tap keys for encrypted SWIFT batches tied to Operation Ironclad.'
+    ],
+    intel: [
+      'Asset requested emergency extraction protocol ',
+      { redacted: 'NIGHTINGALE-BLUE via GENEVA RAIL CORRIDOR' },
+      ' after noticing counter-surveillance outside her Zurich flat. Dead-drop burst transmission scheduled for 04:00 Zulu.'
+    ],
+    intercepts: [
+      '[01:12:30 Z] BURST-HF: "Ledger key copied. Two tails on Bahnhofstrasse. Advise."'
+    ]
+  },
+  {
+    id: 'BT-FILE-9902',
+    code: 'INFRA // SKYNET-5D',
+    title: 'SUBSEA CABLE TAP — FARICE-1',
+    classification: 'TOP SECRET // UKUSA',
+    status: 'OPERATIONAL',
+    clearance: 'OMEGA-4',
+    location: 'NORTH ATLANTIC / REYKJAVIK',
+    nodeId: 'REK',
+    dob: 'COMMISSIONED 2019',
+    nationality: 'HM GOVERNMENT / MOD',
+    handler: 'MENWITH-HILL RELAY COMMAND',
+    threat: 'STRATEGIC ASSET',
+    portraitSeed: 'farice',
+    summary: [
+      'Passive optical prism splitter installed on ',
+      { redacted: 'FARICE-1 SEGMENT C (SCOTLAND–ICELAND)' },
+      ' providing zero-latency raw mirror feeds to Blackthorne Core and Cheltenham.'
+    ],
+    intel: [
+      'Unidentified autonomous underwater vehicle detected 1.4 nautical miles east of repeater ',
+      { redacted: 'RPT-14 (61.42°N, 12.18°W)' },
+      '. Royal Navy frigate HMS Somerset diverted under NATO exercise cover.'
+    ],
+    intercepts: [
+      '[00:44:15 Z] HYDROPHONE-7: Low-frequency cavitation signature detected near Repeater 14.'
+    ]
+  }
+];
+
+const AUDIO_TRANSCRIPT_LINES = [
+  { ts: '03:11:04', speaker: 'VOICE-A', clean: 'Confirm the Canary Wharf drop is clear of Box 500 tails.', noisy: 'Confirm the [STATIC] drop is clear of [GARBLED] tails.' },
+  { ts: '03:11:11', speaker: 'VOICE-B', clean: 'Confirmed. Sub-level B2 camera loop is running on a 40-second splice.', noisy: 'Confirmed. Sub-level [STATIC] loop is running on a [DROPOUT] splice.' },
+  { ts: '03:11:19', speaker: 'VOICE-A', clean: 'Transfer the Whitehall cipher keys once Zurich clears the four-point-eight.', noisy: 'Transfer the [GARBLED] keys once Zurich clears the [STATIC].' },
+  { ts: '03:11:28', speaker: 'VOICE-B', clean: 'Wait — receiving RF interference on 438.925. Someone is scraping the trunk.', noisy: 'Wait — receiving [STATIC] on 438.925. Someone is [GARBLED] trunk.' },
+  { ts: '03:11:37', speaker: 'VOICE-A', clean: 'Burn the handset in sixty seconds. Move to Vauxhall Pier fallback.', noisy: 'Burn the [DROPOUT] sixty seconds. Move to [STATIC] fallback.' },
+  { ts: '03:11:46', speaker: 'VOICE-B', clean: 'Copy. Package is armed and encrypted with Sokolov primary token.', noisy: 'Copy. Package is [STATIC] encrypted with [GARBLED] token.' }
+];
+
+const MOVIE_MAGIC_COMMANDS = [
+  'scan 194.84.22.14 --stealth --ports 22,443,8443',
+  'trace moscow --hops 4 --mask-origin',
+  'inject payload/bt-zero-day.bin --target 194.84.22.14 --bypass-waf',
+  'decrypt /var/vault/ironclad_ledger.enc --cipher aes-256-gcm',
+  'exfil --silent --dest whitehall-sub01:/mnt/strap3/ironclad.tar.gz',
+  'intercept --freq 438.925 --lock-dmr --clean'
+];
+
+
+// === js/uplink-login.js ===
+/**
+ * BLACKTHORNE OS — Stage 1 (Private Encrypted Handshake) & Stage 2 (Clearance Login)
+ */
+
+
+const UPLINK_STEPS = [
+  { delay: 220, hop: 0, state: 'active', pct: 12, text: 'INIT TEMPEST CLASS-A INTERFACE [eth0-enc] ... OK' },
+  { delay: 560, hop: 0, state: 'locked', ms: '3.1 ms', pct: 26, text: 'HOP 01 LOCKED: LONDON-VAUXHALL [10.44.8.19] · MUTUAL TLS 1.3 VERIFIED', ok: true },
+  { delay: 920, hop: 1, state: 'active', pct: 40, text: 'NEGOTIATING ML-KEM-1024 + X25519 HYBRID KEY EXCHANGE...' },
+  { delay: 1380, hop: 1, state: 'locked', ms: '6.8 ms', pct: 56, text: 'HOP 02 LOCKED: MENWITH-HILL RELAY-7B · UKUSA CIPHER SUITE ENGAGED', ok: true },
+  { delay: 1760, hop: 2, state: 'active', pct: 70, text: 'ROUTING DARK-FIBRE FARICE-1 SUBSEA CIRCUIT VIA REYKJAVIK...' },
+  { delay: 2240, hop: 2, state: 'locked', ms: '17.4 ms', pct: 84, text: 'HOP 03 LOCKED: REYKJAVIK ZERO-LOG PROXY · ORIGIN IP MASKED', ok: true },
+  { delay: 2640, hop: 3, state: 'active', pct: 92, text: 'BRIDGING AIR-GAP GATEWAY: WHITEHALL-SUB-01 [BLACKTHORNE CORE]...' },
+  { delay: 3150, hop: 3, state: 'locked', ms: '14.2 ms', pct: 100, text: 'PRIVATE CIRCUIT ESTABLISHED · ZERO-TRACE VERIFIED · READY FOR CLEARANCE', ok: true }
+];
+
+class UplinkAndLoginController {
+  constructor(app) {
+    this.app = app;
+    this.timers = [];
+    this.signalRaf = null;
+    this.bioRaf = null;
+    this.bioScanProgress = 0;
+    this.bioScanning = false;
+    this.uplinkDone = false;
+
+    // Movie-Magic auto-fill state for Login
+    this.magicTargetId = 'BT-049-KESTREL';
+    this.magicTargetPass = 'IRONCLAD-WHITEHALL-440';
+    this.magicIdIdx = 0;
+    this.magicPassIdx = 0;
+
+    this.bindElements();
+    this.bindEvents();
+  }
+
+  bindElements() {
+    this.logEl = document.getElementById('uplink-log');
+    this.progressBar = document.getElementById('uplink-progress-bar');
+    this.progressPct = document.getElementById('uplink-progress-pct');
+    this.statusText = document.getElementById('uplink-status-text');
+    this.circuitState = document.getElementById('uplink-circuit-state');
+    this.fpEl = document.getElementById('uplink-fingerprint');
+    this.btnProceed = document.getElementById('btn-uplink-proceed');
+    this.signalCanvas = document.getElementById('uplink-signal-canvas');
+
+    this.loginForm = document.getElementById('login-form');
+    this.inputId = document.getElementById('input-operative-id');
+    this.inputPass = document.getElementById('input-passphrase');
+    this.selectComp = document.getElementById('select-compartment');
+    this.errorBanner = document.getElementById('login-error-banner');
+    this.btnAuth = document.getElementById('btn-authenticate');
+    this.btnReneg = document.getElementById('btn-renegotiate');
+
+    this.bioCanvas = document.getElementById('biometric-canvas');
+    this.bioTokenStatus = document.getElementById('bio-token-status');
+    this.bioHash = document.getElementById('bio-hash');
+    this.bioClearance = document.getElementById('bio-clearance');
+    this.bioBarFill = document.getElementById('bio-bar-fill');
+  }
+
+  bindEvents() {
+    this.btnProceed.addEventListener('click', () => {
+      audio.hopLock();
+      this.app.goToStage('login');
+    });
+
+    this.btnReneg.addEventListener('click', () => {
+      audio.keyClick();
+      this.app.resetTake();
+    });
+
+    // Movie-Magic keystroke interception on Login inputs
+    this.inputId.addEventListener('keydown', (e) => {
+      if (this.app.movieMagic && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        audio.keyClick();
+        if (this.magicIdIdx < this.magicTargetId.length) {
+          this.magicIdIdx = Math.min(this.magicTargetId.length, this.magicIdIdx + 2);
+          this.inputId.value = this.magicTargetId.slice(0, this.magicIdIdx);
+        } else {
+          this.inputPass.focus();
+        }
+      } else if (e.key.length === 1) {
+        audio.keyClick();
+      }
+    });
+
+    this.inputPass.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.shiftKey) {
+        e.preventDefault();
+        this.triggerDenied();
+        return;
+      }
+      if (this.app.movieMagic && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        audio.keyClick();
+        if (this.magicPassIdx < this.magicTargetPass.length) {
+          this.magicPassIdx = Math.min(this.magicTargetPass.length, this.magicPassIdx + 2);
+          this.inputPass.value = this.magicTargetPass.slice(0, this.magicPassIdx);
+        }
+      } else if (e.key.length === 1) {
+        audio.keyClick();
+      }
+    });
+
+    this.loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (this.bioScanning) return;
+
+      const opId = this.inputId.value.trim().toUpperCase();
+      const pass = this.inputPass.value.trim();
+
+      if (opId === 'DENY' || pass.toUpperCase() === 'DENY') {
+        this.triggerDenied();
+        return;
+      }
+
+      const effectiveId = opId || 'BT-049-KESTREL';
+      if (!opId) this.inputId.value = effectiveId;
+      if (!pass) this.inputPass.value = '••••••••••••';
+
+      this.runBiometricVerification(effectiveId, this.selectComp.value);
+    });
+  }
+
+  clearTimers() {
+    this.timers.forEach((t) => clearTimeout(t));
+    this.timers = [];
+    if (this.signalRaf) cancelAnimationFrame(this.signalRaf);
+    if (this.bioRaf) cancelAnimationFrame(this.bioRaf);
+    this.signalRaf = null;
+    this.bioRaf = null;
+  }
+
+  startUplink() {
+    this.clearTimers();
+    this.uplinkDone = false;
+    this.logEl.innerHTML = '';
+    this.progressBar.style.width = '0%';
+    this.progressPct.textContent = '0%';
+    this.circuitState.textContent = 'INITIALISING';
+    this.circuitState.className = 'badge badge-amber';
+    this.statusText.textContent = 'NEGOTIATING POST-QUANTUM PRIVATE TUNNEL...';
+    this.btnProceed.disabled = true;
+
+    document.querySelectorAll('.relay-node').forEach((n) => {
+      n.classList.remove('active', 'locked');
+      n.querySelector('.relay-status').textContent = 'WAIT';
+      n.querySelector('.hop-ms').textContent = '-- ms';
+    });
+
+    this.animateUplinkSignal();
+
+    // Scramble fingerprint during handshake
+    const fpInterval = setInterval(() => {
+      const chunks = [];
+      for (let i = 0; i < 8; i++) {
+        chunks.push(Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0'));
+      }
+      this.fpEl.textContent = chunks.join(':');
+      if (this.uplinkDone) {
+        clearInterval(fpInterval);
+        this.fpEl.textContent = '8F4A:C91D:204B:77E2:A109:5D3C:BB41:09FE';
+      }
+    }, 95);
+    this.timers.push(fpInterval);
+
+    UPLINK_STEPS.forEach((step) => {
+      const t = setTimeout(() => {
+        const node = document.querySelector(`.relay-node[data-hop="${step.hop}"]`);
+        if (node) {
+          node.classList.remove('active', 'locked');
+          node.classList.add(step.state);
+          node.querySelector('.relay-status').textContent = step.state === 'locked' ? 'LOCKED' : 'SYNC';
+          if (step.ms) node.querySelector('.hop-ms').textContent = step.ms;
+        }
+        this.appendUplinkLog(step.text, step.ok ? 'uplink-log-ok' : 'uplink-log-amber');
+        this.progressBar.style.width = `${step.pct}%`;
+        this.progressPct.textContent = `${step.pct}%`;
+
+        if (step.state === 'locked') {
+          audio.hopLock();
+        } else {
+          audio.cipherTick();
+        }
+
+        if (step.pct === 100) {
+          this.uplinkDone = true;
+          this.circuitState.textContent = 'CIRCUIT LOCKED';
+          this.circuitState.className = 'badge badge-green';
+          this.statusText.textContent = 'PRIVATE UPLINK VERIFIED — PRESENTING BLACKTHORNE CLEARANCE GATEWAY';
+          this.btnProceed.disabled = false;
+
+          // Smooth automatic transition after 1.15s beat (can also click Proceed immediately)
+          const autoGo = setTimeout(() => {
+            if (this.app.currentStage === 'uplink') {
+              this.app.goToStage('login');
+            }
+          }, 1150);
+          this.timers.push(autoGo);
+        }
+      }, step.delay);
+      this.timers.push(t);
+    });
+  }
+
+  appendUplinkLog(msg, cls = '') {
+    const now = new Date();
+    const ts = now.toISOString().slice(11, 21);
+    const line = document.createElement('div');
+    line.className = 'uplink-log-line';
+    line.innerHTML = `<span class="uplink-log-ts">[${ts}]</span><span class="${cls}">${msg}</span>`;
+    this.logEl.appendChild(line);
+    this.logEl.scrollTop = this.logEl.scrollHeight;
+  }
+
+  animateUplinkSignal() {
+    const canvas = this.signalCanvas;
+    const ctx = canvas.getContext('2d');
+    let phase = 0;
+
+    const draw = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#090b0c';
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.1)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+      // Encrypted carrier wave
+      ctx.strokeStyle = this.uplinkDone ? '#6ea86a' : '#e5a435';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const amp = this.uplinkDone ? 14 : 20;
+        const y =
+          h / 2 +
+          Math.sin(x * 0.045 + phase) * amp * Math.sin(x * 0.012 - phase * 0.4) +
+          (Math.random() - 0.5) * (this.uplinkDone ? 2 : 7);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      phase += 0.12;
+      this.signalRaf = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+
+  prepareLogin() {
+    this.clearTimers();
+    this.bioScanning = false;
+    this.bioScanProgress = 0;
+    this.magicIdIdx = 0;
+    this.magicPassIdx = 0;
+
+    this.inputId.value = '';
+    this.inputPass.value = '';
+    this.errorBanner.classList.add('hidden');
+    this.btnAuth.disabled = false;
+    this.btnAuth.textContent = 'AUTHENTICATE & MOUNT OS';
+    this.bioTokenStatus.textContent = 'READY (FIDO2-MOD)';
+    this.bioHash.textContent = 'STANDBY';
+    this.bioClearance.textContent = 'AWAITING CREDENTIALS';
+    this.bioBarFill.style.width = '0%';
+
+    this.animateBiometricCanvas();
+    setTimeout(() => this.inputId.focus(), 120);
+  }
+
+  triggerDenied() {
+    audio.accessDenied();
+    this.errorBanner.classList.remove('hidden');
+    this.bioClearance.textContent = 'REJECTED // AUDIT LOGGED';
+    this.bioBarFill.style.width = '100%';
+    this.bioBarFill.style.background = '#cf433a';
+    this.inputPass.value = '';
+    this.magicPassIdx = 0;
+    this.inputPass.focus();
+
+    setTimeout(() => {
+      this.bioBarFill.style.width = '0%';
+      this.bioBarFill.style.background = '#ffbf4d';
+    }, 1500);
+  }
+
+  runBiometricVerification(operativeId, compartment) {
+    this.bioScanning = true;
+    this.errorBanner.classList.add('hidden');
+    this.btnAuth.disabled = true;
+    this.btnAuth.textContent = 'VERIFYING CRYPTO-TOKEN...';
+    this.bioTokenStatus.textContent = 'CHALLENGE SENT -> SLOT A';
+    this.bioClearance.textContent = `CHECKING ${compartment}...`;
+    this.bioScanProgress = 0;
+
+    const steps = [
+      { delay: 280, pct: 32, hash: 'SHA3: 4F91..E20A', text: 'SIGNATURE ACCEPTED' },
+      { delay: 740, pct: 68, hash: 'BIO: 99C4..7A11 [99.8%]', text: `CLEARANCE: ${compartment} VALID` },
+      { delay: 1220, pct: 100, hash: 'MOUNTING SOD-OS v4.7.2', text: 'ACCESS GRANTED // WELCOME' }
+    ];
+
+    steps.forEach((s) => {
+      const t = setTimeout(() => {
+        this.bioScanProgress = s.pct;
+        this.bioBarFill.style.width = `${s.pct}%`;
+        this.bioHash.textContent = s.hash;
+        this.bioClearance.textContent = s.text;
+        audio.cipherTick();
+
+        if (s.pct === 100) {
+          this.bioTokenStatus.textContent = 'VERIFIED · ZERO-TRUST OK';
+          audio.accessGranted();
+          const doneT = setTimeout(() => {
+            this.bioScanning = false;
+            this.app.mountDesktop(operativeId, compartment);
+          }, 520);
+          this.timers.push(doneT);
+        }
+      }, s.delay);
+      this.timers.push(t);
+    });
+  }
+
+  animateBiometricCanvas() {
+    const canvas = this.bioCanvas;
+    const ctx = canvas.getContext('2d');
+    let scanY = 0;
+    let angle = 0;
+
+    const draw = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#090b0c';
+      ctx.fillRect(0, 0, w, h);
+
+      // Concentric tactical fingerprint / retinal rings
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.strokeStyle = this.bioScanning ? 'rgba(255, 191, 77, 0.85)' : 'rgba(229, 164, 53, 0.35)';
+      ctx.lineWidth = 1.2;
+
+      for (let r = 8; r <= 36; r += 6) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, angle * (r % 12 === 0 ? 1 : -1), angle * (r % 12 === 0 ? 1 : -1) + Math.PI * 1.45);
+        ctx.stroke();
+      }
+
+      // Crosshairs
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(-40, 0); ctx.lineTo(40, 0);
+      ctx.moveTo(0, -40); ctx.lineTo(0, 40);
+      ctx.stroke();
+      ctx.restore();
+
+      // Scanning laser line
+      const speed = this.bioScanning ? 2.4 : 0.7;
+      scanY = (scanY + speed) % h;
+      ctx.strokeStyle = this.bioScanProgress === 100 ? '#6ea86a' : '#ffbf4d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(4, scanY);
+      ctx.lineTo(w - 4, scanY);
+      ctx.stroke();
+
+      angle += this.bioScanning ? 0.055 : 0.015;
+      this.bioRaf = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+}
+
+
+// === js/modules/terminal.js ===
+/**
+ * BLACKTHORNE OS — Module 01: Interactive Exploit Terminal
+ * Real interactive commands + Tab autocomplete + Command history + F2 Movie-Magic auto-typing.
+ */
+
+
+
+const COMMAND_LIST = [
+  'help', 'scan', 'trace', 'decrypt', 'inject', 'exfil',
+  'intercept', 'dossier', 'cctv', 'whoami', 'status', 'alert', 'purge', 'clear'
+];
+
+class ExploitTerminal {
+  constructor(app) {
+    this.app = app;
+    this.outputEl = document.getElementById('terminal-output');
+    this.inputEl = document.getElementById('terminal-input');
+    this.promptEl = document.getElementById('term-prompt');
+    this.btnClear = document.getElementById('btn-term-clear');
+    this.btnScript = document.getElementById('btn-term-script');
+
+    this.history = [];
+    this.historyIdx = -1;
+    this.magicQueueIdx = 0;
+    this.magicCharIdx = 0;
+
+    this.bindEvents();
+  }
+
+  bindEvents() {
+    this.outputEl.addEventListener('click', () => this.inputEl.focus());
+    this.btnClear.addEventListener('click', () => {
+      audio.keyClick();
+      this.outputEl.innerHTML = '';
+      this.printLine('BUFFER CLEARED // AUDIT STREAM CONTINUES ON WHITEHALL-SUB-01', 'term-dim');
+    });
+
+    this.btnScript.addEventListener('click', () => {
+      audio.hopLock();
+      const cmd = MOVIE_MAGIC_COMMANDS[this.magicQueueIdx % MOVIE_MAGIC_COMMANDS.length];
+      this.magicQueueIdx++;
+      this.runCommand(cmd);
+    });
+
+    this.inputEl.addEventListener('keydown', (e) => {
+      // Movie-Magic Mode: actor can mash any printable keys to type scripted exploits cleanly
+      if (this.app.movieMagic && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        audio.keyClick();
+        const targetCmd = MOVIE_MAGIC_COMMANDS[this.magicQueueIdx % MOVIE_MAGIC_COMMANDS.length];
+        if (this.magicCharIdx < targetCmd.length) {
+          this.magicCharIdx = Math.min(targetCmd.length, this.magicCharIdx + 3);
+          this.inputEl.value = targetCmd.slice(0, this.magicCharIdx);
+        } else {
+          this.runCommand(targetCmd);
+          this.inputEl.value = '';
+          this.magicCharIdx = 0;
+          this.magicQueueIdx++;
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const raw = this.inputEl.value.trim();
+        this.inputEl.value = '';
+        this.magicCharIdx = 0;
+        if (raw) {
+          this.history.unshift(raw);
+          this.historyIdx = -1;
+          this.runCommand(raw);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (this.history.length > 0) {
+          this.historyIdx = Math.min(this.history.length - 1, this.historyIdx + 1);
+          this.inputEl.value = this.history[this.historyIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (this.historyIdx > 0) {
+          this.historyIdx--;
+          this.inputEl.value = this.history[this.historyIdx];
+        } else {
+          this.historyIdx = -1;
+          this.inputEl.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const cur = this.inputEl.value.trim().toLowerCase();
+        const match = COMMAND_LIST.find((c) => c.startsWith(cur));
+        if (match) this.inputEl.value = match + ' ';
+      } else if (e.key.length === 1) {
+        audio.keyClick();
+      }
+    });
+  }
+
+  initBanner(operativeId, compartment) {
+    const shortName = operativeId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'kestrel';
+    this.promptEl.textContent = `${shortName}@blackthorne:~/ops#`;
+    this.outputEl.innerHTML = '';
+
+    const lines = [
+      { text: 'BLACKTHORNE SOD-OS v4.7.2-MOD (KERNEL 6.11.4-HARDENED-TEMPEST)', cls: 'term-warn' },
+      { text: `SESSION AUTH: ${operativeId} // CLEARANCE: ${compartment} // WARRANT BT-440`, cls: 'term-ok' },
+      { text: 'ENCRYPTED CIRCUIT: LDN-VAUXHALL -> MENWITH-HILL -> REYKJAVIK -> WHITEHALL-SUB', cls: 'term-dim' },
+      { text: 'Type "help" for tactical command index, or press F2 for Movie-Magic keystroke assist.', cls: 'term-dim' },
+      { text: '──────────────────────────────────────────────────────────────────────────', cls: 'term-dim' }
+    ];
+    lines.forEach((l) => this.printLine(l.text, l.cls));
+  }
+
+  printLine(text, cls = '') {
+    const div = document.createElement('div');
+    div.className = `term-line ${cls}`;
+    div.textContent = text;
+    this.outputEl.appendChild(div);
+    this.outputEl.scrollTop = this.outputEl.scrollHeight;
+  }
+
+  printSequence(entries) {
+    entries.forEach((entry) => {
+      setTimeout(() => {
+        this.printLine(entry.text, entry.cls || '');
+        if (entry.sound === 'lock') audio.hopLock();
+        else if (entry.sound === 'tick') audio.cipherTick();
+      }, entry.delay);
+    });
+  }
+
+  runCommand(raw) {
+    audio.keyClick();
+    this.printLine(`${this.promptEl.textContent} ${raw}`, 'term-cmd');
+
+    const parts = raw.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(' ');
+
+    switch (cmd) {
+      case 'help':
+        this.printLine('BLACKTHORNE TACTICAL COMMAND INDEX:', 'term-warn');
+        this.printLine('  scan <ip|host>     Stealth SYN/FIN vulnerability probe on remote host');
+        this.printLine('  trace <node>       Route 4-hop SIGINT lock on target (updates SIGINT Map)');
+        this.printLine('  inject [payload]   Launch live firewall bypass & cipher breach (updates Cipher Suite)');
+        this.printLine('  decrypt <file>     Crack AES-256-GCM / GOST-R encrypted payload');
+        this.printLine('  exfil              Silent encrypted exfiltration to Whitehall-Sub-01');
+        this.printLine('  intercept          Jump to live DMR 438.925 MHz surveillance & audio deck');
+        this.printLine('  dossier            Open classified UK Eyes Only STRAP 3 Intel Vault');
+        this.printLine('  cctv               Switch to 4-camera London surveillance grid');
+        this.printLine('  status / whoami    Display circuit health, kernel flags, and operative clearance');
+        this.printLine('  alert              Trigger priority FLASH counter-intrusion warning');
+        this.printLine('  purge / clear      Wipe local terminal buffer or rotate ephemeral keys');
+        break;
+
+      case 'whoami':
+        this.printLine(`OPERATIVE : ${this.app.operativeId}`, 'term-ok');
+        this.printLine(`CLEARANCE : ${this.app.compartment} // UK EYES ONLY // STRAP 3`);
+        this.printLine('AUTHORITY : HM GOVERNMENT — SECRET OPERATIONS DEPARTMENT (BLACKTHORNE)');
+        this.printLine('EXIT IP   : 185.220.41.9 [REYKJAVIK-FARICE ZERO-LOG]');
+        break;
+
+      case 'status':
+        this.printLine('[OK] CIRCUIT     : 4-HOP ONION · ML-KEM-1024 · 14.2 ms RTT', 'term-ok');
+        this.printLine('[OK] TEMPEST     : EMISSIONS SHIELDED (CLASS-A)');
+        this.printLine('[OK] SKYNET-5D   : SATCOM DOWNLINK LOCKED (-58 dBm)');
+        this.printLine('[!!] THREATCON   : AMBER — ACTIVE PROBES ON NODE MSK-07', 'term-warn');
+        break;
+
+      case 'scan': {
+        const target = parts[1] || '194.84.22.14';
+        this.printSequence([
+          { delay: 80, text: `[SCAN] Initialising stealth SYN probe against ${target} via REYKJAVIK-FARICE...`, cls: 'term-cyan', sound: 'tick' },
+          { delay: 340, text: `PORT      STATE     SERVICE         FINGERPRINT` },
+          { delay: 560, text: `22/tcp    OPEN      ssh-hardened    OpenSSH 9.6p1 [KEY-ONLY]`, cls: 'term-dim' },
+          { delay: 800, text: `443/tcp   OPEN      gost-tls-gw     Vanguard-GW 2.4 [VULN: CVE-2026-4410]`, cls: 'term-warn', sound: 'tick' },
+          { delay: 1080, text: `8443/tcp  FILTERED  satcom-uplink   Military Telemetry Multiplexer`, cls: 'term-dim' },
+          { delay: 1360, text: `[RESULT] 1 exploitable vector identified on 443/tcp -> Ready for "inject"`, cls: 'term-ok', sound: 'lock' }
+        ]);
+        break;
+      }
+
+      case 'trace': {
+        const city = (parts[1] || 'moscow').toLowerCase();
+        const mapId = city.includes('zurich') ? 'ZRH' : city.includes('kalin') ? 'KAL' : city.includes('sing') ? 'SGP' : 'MSK';
+        if (this.app.sigintMap) {
+          this.app.sigintMap.setTargetById(mapId);
+          this.app.sigintMap.triggerTracePulse();
+        }
+        this.printSequence([
+          { delay: 90, text: `[SIGINT] Locking SKYNET-5D transponder onto node ${mapId}...`, cls: 'term-cyan', sound: 'tick' },
+          { delay: 420, text: `  HOP 1  10.44.8.19      LONDON-VAUXHALL        2.4 ms`, cls: 'term-dim' },
+          { delay: 680, text: `  HOP 2  172.29.114.2    MENWITH-HILL           6.9 ms`, cls: 'term-dim' },
+          { delay: 940, text: `  HOP 3  185.220.41.9    REYKJAVIK-FARICE      17.8 ms`, cls: 'term-dim' },
+          { delay: 1220, text: `  HOP 4  TARGET LOCKED   ${mapId} TRIANGULATED  48.6 ms [±12m CEP]`, cls: 'term-ok', sound: 'lock' }
+        ]);
+        break;
+      }
+
+      case 'inject':
+      case 'breach':
+        if (this.app.intrusion) {
+          this.app.intrusion.startBreach();
+        }
+        this.printSequence([
+          { delay: 100, text: '[EXPLOIT] Loading Blackthorne kernel payload: bt-zero-day.bin (18.4 KB)...', cls: 'term-warn', sound: 'tick' },
+          { delay: 460, text: '[EXPLOIT] Bypassing Perimeter WAF via fragmented TLS handshake...', cls: 'term-cyan' },
+          { delay: 920, text: '[EXPLOIT] Escalating ring-0 privilege on remote multiplexer...', cls: 'term-warn', sound: 'tick' },
+          { delay: 1480, text: '[EXPLOIT] ROOT SHELL HOOKED -> Synchronised with CIPHER SUITE (MOD-03)', cls: 'term-ok', sound: 'lock' }
+        ]);
+        break;
+
+      case 'decrypt': {
+        const file = parts[1] || '/var/vault/ironclad_ledger.enc';
+        this.printSequence([
+          { delay: 100, text: `[CRYPTO] Mounting ${file} [AES-256-GCM / STRAP-3 WRAPPED]...`, cls: 'term-cyan', sound: 'tick' },
+          { delay: 450, text: `[CRYPTO] Keystream block 0x0000..0x4000 : 884.2 MH/s [PASS]`, cls: 'term-dim', sound: 'tick' },
+          { delay: 840, text: `[CRYPTO] Keystream block 0x4000..0x8000 : 912.6 MH/s [PASS]`, cls: 'term-dim', sound: 'tick' },
+          { delay: 1240, text: `[DECRYPTED] CLEAR TEXT EXTRACTED:`, cls: 'term-ok', sound: 'lock' },
+          { delay: 1380, text: `   SETTLEMENT #ZH-88412 | £4,850,000 GBP | BENEFICIARY: V. SOKOLOV`, cls: 'term-warn' },
+          { delay: 1520, text: `   HANDOFF: CANARY WHARF GARAGE B2 · 03:30 ZULU · TOKEN: IRONCLAD-9`, cls: 'term-warn' }
+        ]);
+        break;
+      }
+
+      case 'exfil':
+        this.printSequence([
+          { delay: 100, text: '[EXFIL] Compressing target memory image -> ironclad_dump.tar.gz.enc', cls: 'term-cyan', sound: 'tick' },
+          { delay: 480, text: '[EXFIL] [██████░░░░░░░░░░░░░░]  31% · 14.2 MB/s · CHAFF ACTIVE', cls: 'term-dim' },
+          { delay: 900, text: '[EXFIL] [█████████████░░░░░░░]  68% · 19.8 MB/s · ZERO LOGS', cls: 'term-dim', sound: 'tick' },
+          { delay: 1360, text: '[EXFIL] [████████████████████] 100% · 412.6 MB SECURED AT WHITEHALL-SUB-01', cls: 'term-ok', sound: 'lock' },
+          { delay: 1580, text: '[CLEAN] Remote syslog truncated. Ephemeral sockets destroyed.', cls: 'term-ok' }
+        ]);
+        break;
+
+      case 'intercept':
+      case 'cctv':
+        this.printLine('[OPTICS] Routing workspace to MOD-05 SURVEILLANCE & AUDIO INTERCEPT...', 'term-cyan');
+        this.app.setWorkspace('surveillance');
+        break;
+
+      case 'dossier':
+      case 'vault':
+        this.printLine('[VAULT] Opening UK EYES ONLY // STRAP 3 Classified Dossiers...', 'term-cyan');
+        this.app.setWorkspace('dossiers');
+        break;
+
+      case 'alert':
+        this.printLine('[FLASH] Raising priority counter-intrusion interrupt...', 'term-err');
+        this.app.showFlashAlert();
+        break;
+
+      case 'purge':
+        this.printSequence([
+          { delay: 80, text: '[PURGE] Zeroing volatile RAM pages and rotating 4-hop circuit keys...', cls: 'term-warn', sound: 'tick' },
+          { delay: 560, text: '[PURGE] COMPLETE — New session key bound. Zero forensic residue.', cls: 'term-ok', sound: 'lock' }
+        ]);
+        if (this.app.sigintMap) this.app.sigintMap.rerouteHops();
+        break;
+
+      case 'clear':
+        this.outputEl.innerHTML = '';
+        break;
+
+      default:
+        this.printLine(`[BLACKTHORNE-SH] Executing tactical routine "${cmd}" ${arg ? `(${arg})` : ''}...`, 'term-dim');
+        setTimeout(() => {
+          this.printLine(`[OK] Command "${cmd}" acknowledged. Type "help" for full module index.`, 'term-warn');
+        }, 260);
+        break;
+    }
+  }
+}
+
+
+// === js/modules/sigint-map.js ===
+/**
+ * BLACKTHORNE OS — Module 02: Global & UK/Europe SIGINT Proxy & Target Map
+ * Crisp procedural vector landmasses, lat/lon graticule, animated relay pulses, and target triangulation.
+ */
+
+
+
+// Simplified tactical vector coastline polygons [lon, lat]
+const LANDMASSES = [
+  // Great Britain
+  [[-5.5, 50.1], [-3.0, 50.6], [-4.8, 51.6], [-3.2, 53.4], [-5.2, 55.2], [-5.8, 57.8], [-3.1, 58.6], [-1.8, 57.6], [-2.0, 55.6], [0.2, 53.5], [1.7, 52.5], [1.3, 51.2], [-1.5, 50.7], [-5.5, 50.1]],
+  // Ireland
+  [[-10.2, 51.8], [-9.8, 53.8], [-7.5, 55.2], [-5.8, 54.4], [-6.2, 52.2], [-8.5, 51.5], [-10.2, 51.8]],
+  // Iceland
+  [[-24.2, 64.0], [-22.5, 65.8], [-15.0, 66.2], [-13.8, 64.8], [-19.5, 63.4], [-24.2, 64.0]],
+  // Continental Europe + Scandinavia + Western Russia
+  [[-9.2, 37.0], [-8.8, 43.2], [-1.8, 43.4], [-4.5, 48.2], [2.2, 51.0], [5.2, 53.2], [8.5, 54.2], [8.6, 57.1], [10.6, 57.7], [11.5, 55.6], [10.8, 59.8], [5.2, 60.5], [8.8, 63.5], [15.0, 68.5], [27.5, 70.8], [32.0, 69.0], [41.0, 66.5], [58.0, 69.5], [68.0, 72.0], [110.0, 73.5], [160.0, 66.0], [142.0, 54.0], [132.0, 43.0], [122.0, 38.0], [120.0, 24.0], [106.0, 10.5], [102.0, 2.0], [98.0, 16.0], [88.0, 22.0], [77.5, 8.2], [68.0, 23.0], [56.0, 25.5], [48.0, 30.0], [36.0, 36.5], [26.5, 38.5], [23.5, 37.5], [19.5, 40.5], [15.5, 38.0], [12.5, 41.8], [13.5, 45.5], [9.0, 44.4], [5.0, 43.3], [0.5, 40.5], [-5.5, 36.0], [-9.2, 37.0]],
+  // Africa
+  [[-17.2, 14.8], [-13.2, 27.8], [-5.8, 35.8], [10.5, 37.2], [11.5, 33.2], [25.0, 31.8], [32.5, 31.2], [43.2, 12.2], [51.2, 11.8], [41.0, -2.5], [35.0, -24.0], [20.0, -34.8], [14.5, -22.5], [12.0, -6.0], [8.8, 4.2], [-7.5, 4.5], [-16.5, 11.0], [-17.2, 14.8]],
+  // North America
+  [[-166.0, 65.5], [-140.0, 70.0], [-95.0, 69.0], [-64.0, 62.0], [-53.0, 47.0], [-67.0, 44.5], [-75.5, 35.5], [-81.0, 25.0], [-83.0, 29.5], [-97.0, 26.0], [-87.0, 21.0], [-78.0, 8.5], [-85.0, 9.5], [-105.0, 20.0], [-117.0, 32.5], [-124.5, 42.0], [-124.0, 49.0], [-138.0, 59.0], [-162.0, 55.0], [-166.0, 65.5]],
+  // South America
+  [[-78.0, 8.5], [-62.0, 10.5], [-50.0, 1.5], [-35.0, -6.0], [-41.0, -22.5], [-53.0, -34.0], [-67.5, -55.0], [-74.5, -46.0], [-71.5, -18.0], [-81.2, -5.0], [-78.0, 8.5]],
+  // Greenland
+  [[-52.0, 60.2], [-44.0, 60.0], [-20.0, 70.0], [-22.0, 81.5], [-56.0, 81.5], [-58.0, 72.0], [-52.0, 60.2]],
+  // Australia
+  [[114.0, -22.0], [130.0, -12.0], [142.5, -11.0], [153.5, -28.0], [146.0, -39.0], [131.0, -31.8], [115.0, -34.0], [114.0, -22.0]]
+];
+
+class SigintMap {
+  constructor(app) {
+    this.app = app;
+    this.canvas = document.getElementById('sigint-map-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.nodeListEl = document.getElementById('sigint-node-list');
+    this.targetLabelEl = document.getElementById('map-target-label');
+    this.hopReadoutEl = document.getElementById('map-hop-readout');
+    this.topbarRouteEl = document.getElementById('topbar-route');
+
+    this.mode = 'europe'; // 'europe' (UK/EUR tactical default) or 'global'
+    this.hopIds = ['LDN', 'MWH', 'REK', 'ZRH'];
+    this.targetId = 'MSK';
+    this.pulseT = 0;
+    this.traceRings = [];
+    this.radarAngle = 0;
+    this.raf = null;
+
+    this.bindEvents();
+    document.getElementById('btn-map-europe').classList.add('active');
+    document.getElementById('btn-map-global').classList.remove('active');
+    this.renderNodeList();
+    this.updateLabels();
+    this.resize();
+    this.start();
+  }
+
+  bindEvents() {
+    document.getElementById('btn-map-global').addEventListener('click', (e) => {
+      audio.keyClick();
+      this.mode = 'global';
+      e.target.classList.add('active');
+      document.getElementById('btn-map-europe').classList.remove('active');
+    });
+
+    document.getElementById('btn-map-europe').addEventListener('click', (e) => {
+      audio.keyClick();
+      this.mode = 'europe';
+      e.target.classList.add('active');
+      document.getElementById('btn-map-global').classList.remove('active');
+    });
+
+    document.getElementById('btn-map-reroute').addEventListener('click', () => {
+      this.rerouteHops();
+    });
+
+    document.getElementById('btn-map-ping').addEventListener('click', () => {
+      this.triggerTracePulse();
+    });
+
+    this.canvas.addEventListener('click', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let closest = null;
+      let minDist = 24;
+      SIGINT_NODES.forEach((node) => {
+        const pt = this.project(node.lon, node.lat);
+        const d = Math.hypot(pt.x - mx, pt.y - my);
+        if (d < minDist) {
+          minDist = d;
+          closest = node;
+        }
+      });
+      if (closest) {
+        this.setTargetById(closest.id);
+        this.triggerTracePulse();
+      }
+    });
+
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const w = parent.clientWidth || 640;
+    const h = parent.clientHeight || 360;
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+  }
+
+  project(lon, lat) {
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    if (this.mode === 'europe') {
+      const minLon = -28, maxLon = 48;
+      const minLat = 32, maxLat = 71;
+      const x = ((lon - minLon) / (maxLon - minLon)) * w;
+      const y = ((maxLat - lat) / (maxLat - minLat)) * h;
+      return { x, y };
+    }
+    const minLon = -170, maxLon = 175;
+    const minLat = -58, maxLat = 82;
+    const x = ((lon - minLon) / (maxLon - minLon)) * w;
+    const y = ((maxLat - lat) / (maxLat - minLat)) * h;
+    return { x, y };
+  }
+
+  getNode(id) {
+    return SIGINT_NODES.find((n) => n.id === id) || SIGINT_NODES[0];
+  }
+
+  setTargetById(id) {
+    if (!SIGINT_NODES.some((n) => n.id === id)) return;
+    this.targetId = id;
+    audio.hopLock();
+    this.renderNodeList();
+    this.updateLabels();
+  }
+
+  rerouteHops() {
+    const pool = ['CHEL', 'MWH', 'REK', 'ZRH', 'CYP', 'NYC'];
+    const filtered = pool.filter((id) => id !== this.targetId);
+    // Shuffle 3 intermediate hops after London Vauxhall
+    for (let i = filtered.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+    }
+    this.hopIds = ['LDN', filtered[0], filtered[1], filtered[2]];
+    audio.hopLock();
+    this.renderNodeList();
+    this.updateLabels();
+    this.triggerTracePulse();
+  }
+
+  triggerTracePulse() {
+    audio.cipherTick();
+    this.traceRings.push({ r: 4, alpha: 1 });
+  }
+
+  updateLabels() {
+    const target = this.getNode(this.targetId);
+    const latStr = `${Math.abs(target.lat).toFixed(4)}°${target.lat >= 0 ? 'N' : 'S'}`;
+    const lonStr = `${Math.abs(target.lon).toFixed(4)}°${target.lon >= 0 ? 'E' : 'W'}`;
+    this.targetLabelEl.textContent = `${target.name} [${latStr}, ${lonStr}]`;
+
+    const chain = [...this.hopIds, this.targetId];
+    this.hopReadoutEl.textContent = `ROUTE: ${chain.map((id) => this.getNode(id).name).join(' → ')}`;
+    if (this.topbarRouteEl) {
+      this.topbarRouteEl.textContent = chain.join(' → ');
+    }
+  }
+
+  renderNodeList() {
+    this.nodeListEl.innerHTML = '';
+    SIGINT_NODES.forEach((node) => {
+      const card = document.createElement('div');
+      const isTarget = node.id === this.targetId;
+      const isHop = this.hopIds.includes(node.id);
+      card.className = `node-card ${isTarget ? 'is-target' : isHop ? 'is-hop' : ''}`;
+      card.innerHTML = `
+        <div class="node-card-head">
+          <span>${node.name}</span>
+          <span>${node.latency}ms</span>
+        </div>
+        <div class="node-card-meta">${node.ip} · ${node.role}</div>
+      `;
+      card.addEventListener('click', () => {
+        this.setTargetById(node.id);
+        this.triggerTracePulse();
+      });
+      this.nodeListEl.appendChild(card);
+    });
+  }
+
+  start() {
+    const draw = () => {
+      this.resize();
+      const ctx = this.ctx;
+      const w = this.canvas.width;
+      const h = this.canvas.height;
+
+      // Deep tactical slate background
+      ctx.fillStyle = '#090b0d';
+      ctx.fillRect(0, 0, w, h);
+
+      // Lat/Lon Graticule
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.07)';
+      ctx.lineWidth = 1;
+      const step = this.mode === 'europe' ? 10 : 30;
+      for (let lon = -150; lon <= 150; lon += step) {
+        const p1 = this.project(lon, 80);
+        const p2 = this.project(lon, -55);
+        ctx.beginPath(); ctx.moveTo(p1.x, 0); ctx.lineTo(p2.x, h); ctx.stroke();
+      }
+      for (let lat = -40; lat <= 70; lat += step) {
+        const p1 = this.project(-170, lat);
+        const p2 = this.project(175, lat);
+        ctx.beginPath(); ctx.moveTo(0, p1.y); ctx.lineTo(w, p2.y); ctx.stroke();
+      }
+
+      // Landmass polygons
+      ctx.fillStyle = 'rgba(229, 164, 53, 0.08)';
+      ctx.strokeStyle = 'rgba(229, 164, 53, 0.34)';
+      ctx.lineWidth = 1;
+      LANDMASSES.forEach((poly) => {
+        ctx.beginPath();
+        poly.forEach(([lon, lat], idx) => {
+          const p = this.project(lon, lat);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Active Relay Chain Arcs
+      const chainNodes = [...this.hopIds, this.targetId].map((id) => this.getNode(id));
+      for (let i = 0; i < chainNodes.length - 1; i++) {
+        const a = this.project(chainNodes[i].lon, chainNodes[i].lat);
+        const b = this.project(chainNodes[i + 1].lon, chainNodes[i + 1].lat);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - Math.min(48, Math.hypot(b.x - a.x, b.y - a.y) * 0.22);
+
+        const isFinalLeg = i === chainNodes.length - 2;
+        ctx.strokeStyle = isFinalLeg ? 'rgba(242, 89, 80, 0.85)' : 'rgba(255, 191, 77, 0.72)';
+        ctx.lineWidth = isFinalLeg ? 1.8 : 1.4;
+        ctx.setLineDash(isFinalLeg ? [5, 4] : []);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, b.x, b.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Animated travelling packet dot along Quadratic Bezier
+        const t = (this.pulseT + i * 0.23) % 1;
+        const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+        const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+        ctx.fillStyle = isFinalLeg ? '#ff6a61' : '#ffdf94';
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw Target Triangulation Sweep
+      const targetPt = this.project(this.getNode(this.targetId).lon, this.getNode(this.targetId).lat);
+      ctx.save();
+      ctx.translate(targetPt.x, targetPt.y);
+      ctx.strokeStyle = 'rgba(242, 89, 80, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-26, 0); ctx.lineTo(-10, 0);
+      ctx.moveTo(10, 0); ctx.lineTo(26, 0);
+      ctx.moveTo(0, -26); ctx.lineTo(0, -10);
+      ctx.moveTo(0, 10); ctx.lineTo(0, 26);
+      ctx.stroke();
+
+      // Rotating radar wedge
+      ctx.fillStyle = 'rgba(242, 89, 80, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 24, this.radarAngle, this.radarAngle + 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Expanding trace rings
+      this.traceRings = this.traceRings.filter((ring) => ring.alpha > 0.03);
+      this.traceRings.forEach((ring) => {
+        ctx.strokeStyle = `rgba(255, 191, 77, ${ring.alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(targetPt.x, targetPt.y, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ring.r += 1.9;
+        ring.alpha *= 0.965;
+      });
+
+      // Nodes & Labels (with non-colliding label offsets for dense UK/EUR cluster)
+      const labelOffsets = {
+        LDN: [8, 12],
+        CHEL: [-36, 4],
+        MWH: [-34, -8],
+        REK: [8, -4],
+        ZRH: [8, 10],
+        KAL: [8, -6],
+        MSK: [10, 4],
+        CYP: [8, 4],
+        NYC: [8, 4],
+        SGP: [8, 4]
+      };
+      SIGINT_NODES.forEach((node) => {
+        const pt = this.project(node.lon, node.lat);
+        if (pt.x < -10 || pt.x > w + 10 || pt.y < -10 || pt.y > h + 10) return;
+        const isTarget = node.id === this.targetId;
+        const isHop = this.hopIds.includes(node.id);
+
+        ctx.fillStyle = isTarget ? '#f25950' : isHop ? '#ffbf4d' : '#6ea86a';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isTarget ? 4.5 : isHop ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const [ox, oy] = labelOffsets[node.id] || [7, 3];
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+        ctx.fillStyle = isTarget ? '#f25950' : isHop ? '#ffbf4d' : 'rgba(217, 212, 199, 0.72)';
+        ctx.fillText(node.id, pt.x + ox, pt.y + oy);
+      });
+
+      this.pulseT = (this.pulseT + 0.0085) % 1;
+      this.radarAngle = (this.radarAngle + 0.045) % (Math.PI * 2);
+      this.raf = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+}
+
+
+// === js/modules/intrusion.js ===
+/**
+ * BLACKTHORNE OS — Module 03: Live Intrusion & Cipher Decryption Suite
+ * Firewall bypass layers, AES-256 key matrix cracker, live packet sniffer, and hex inspector.
+ */
+
+
+
+const HEX_CHARS = '0123456789ABCDEF';
+const PROTOS = ['TLS1.3', 'GOST-R', 'SSH-2', 'DMR-ENC', 'SWIFT', 'QUIC', 'ICMP'];
+
+function randHex(len = 2) {
+  let out = '';
+  for (let i = 0; i < len; i++) out += HEX_CHARS[Math.floor(Math.random() * 16)];
+  return out;
+}
+
+class IntrusionSuite {
+  constructor(app) {
+    this.app = app;
+    this.targetSelect = document.getElementById('intrusion-target-select');
+    this.btnExecute = document.getElementById('btn-execute-breach');
+    this.btnReset = document.getElementById('btn-reset-breach');
+    this.fwLayersEl = document.getElementById('fw-layers');
+    this.breachBadge = document.getElementById('breach-status-badge');
+    this.breachBar = document.getElementById('breach-progress-bar');
+    this.breachPct = document.getElementById('breach-pct');
+    this.cipherMatrixEl = document.getElementById('cipher-matrix');
+    this.cipherRateEl = document.getElementById('cipher-rate');
+    this.cipherKeyOutEl = document.getElementById('cipher-key-out');
+    this.packetStreamEl = document.getElementById('packet-stream');
+    this.packetCountEl = document.getElementById('packet-count');
+    this.hexDumpEl = document.getElementById('hex-dump');
+
+    this.targetIdx = 0;
+    this.breaching = false;
+    this.lockedCells = 0;
+    this.packets = [];
+    this.packetCounter = 0;
+    this.breachTimer = null;
+    this.pktInterval = null;
+
+    this.initUI();
+    this.bindEvents();
+    this.startAmbientPackets();
+  }
+
+  initUI() {
+    this.renderFirewallLayers();
+    this.renderCipherMatrix();
+  }
+
+  bindEvents() {
+    this.targetSelect.addEventListener('change', () => {
+      this.targetIdx = Number(this.targetSelect.value) || 0;
+      const target = INTRUSION_TARGETS[this.targetIdx];
+      if (this.app.sigintMap && target) {
+        this.app.sigintMap.setTargetById(target.nodeId);
+      }
+      this.resetBreach();
+    });
+
+    this.btnExecute.addEventListener('click', () => this.startBreach());
+    this.btnReset.addEventListener('click', () => {
+      audio.keyClick();
+      this.resetBreach();
+    });
+  }
+
+  renderFirewallLayers() {
+    const target = INTRUSION_TARGETS[this.targetIdx];
+    this.fwLayersEl.innerHTML = '';
+    target.layers.forEach((layer, idx) => {
+      const div = document.createElement('div');
+      div.className = 'fw-node';
+      div.dataset.layer = String(idx);
+      div.innerHTML = `
+        <div class="fw-node-title">L${idx + 1} · ${layer}</div>
+        <div class="fw-node-state">ARMED</div>
+      `;
+      div.addEventListener('click', () => {
+        audio.hopLock();
+        div.classList.remove('probing');
+        div.classList.add('bypassed');
+        div.querySelector('.fw-node-state').textContent = 'BYPASSED';
+        this.recalculateManualProgress();
+      });
+      this.fwLayersEl.appendChild(div);
+    });
+  }
+
+  renderCipherMatrix() {
+    this.cipherMatrixEl.innerHTML = '';
+    for (let i = 0; i < 32; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cipher-cell';
+      cell.textContent = randHex(2);
+      this.cipherMatrixEl.appendChild(cell);
+    }
+  }
+
+  recalculateManualProgress() {
+    const nodes = [...this.fwLayersEl.querySelectorAll('.fw-node')];
+    const done = nodes.filter((n) => n.classList.contains('bypassed')).length;
+    const pct = Math.round((done / nodes.length) * 100);
+    this.breachBar.style.width = `${pct}%`;
+    this.breachPct.textContent = `${pct}%`;
+    if (pct === 100) {
+      const target = INTRUSION_TARGETS[this.targetIdx];
+      this.breachBadge.textContent = 'ROOT ACCESS';
+      this.breachBadge.className = 'badge badge-green';
+      this.cipherKeyOutEl.textContent = `KEY: ${target.finalKey}`;
+    }
+  }
+
+  resetBreach() {
+    if (this.breachTimer) clearInterval(this.breachTimer);
+    this.breachTimer = null;
+    this.breaching = false;
+    this.lockedCells = 0;
+    this.breachBar.style.width = '0%';
+    this.breachPct.textContent = '0%';
+    this.breachBadge.textContent = 'STANDBY';
+    this.breachBadge.className = 'badge badge-amber';
+    this.cipherRateEl.textContent = '0.00 MH/s';
+    this.cipherKeyOutEl.textContent = 'KEY: [ LOCKED — AWAITING INJECTION ]';
+    this.renderFirewallLayers();
+    this.renderCipherMatrix();
+  }
+
+  startBreach() {
+    this.resetBreach();
+    this.breaching = true;
+    const target = INTRUSION_TARGETS[this.targetIdx];
+    const keyBytes = target.finalKey.replace(/-/g, '').match(/.{1,2}/g) || [];
+    const cells = [...this.cipherMatrixEl.querySelectorAll('.cipher-cell')];
+    const fwNodes = [...this.fwLayersEl.querySelectorAll('.fw-node')];
+
+    this.breachBadge.textContent = 'BREACHING';
+    this.breachBadge.className = 'badge badge-crimson';
+    audio.hopLock();
+
+    let ticks = 0;
+    this.breachTimer = setInterval(() => {
+      ticks++;
+      const rate = (780 + Math.random() * 195).toFixed(2);
+      this.cipherRateEl.textContent = `${rate} MH/s`;
+
+      // Lock one cipher byte every 2 ticks
+      if (ticks % 2 === 0 && this.lockedCells < cells.length) {
+        const cell = cells[this.lockedCells];
+        cell.classList.remove('cracking');
+        cell.classList.add('locked');
+        cell.textContent = keyBytes[this.lockedCells % keyBytes.length] || randHex(2);
+        this.lockedCells++;
+        audio.cipherTick();
+      }
+
+      // Scramble unlocked cells
+      for (let i = this.lockedCells; i < cells.length; i++) {
+        cells[i].classList.add('cracking');
+        cells[i].textContent = randHex(2);
+      }
+
+      const pct = Math.min(100, Math.round((this.lockedCells / cells.length) * 100));
+      this.breachBar.style.width = `${pct}%`;
+      this.breachPct.textContent = `${pct}%`;
+
+      // Update firewall layers proportionally
+      const layerThresholds = [22, 48, 76, 100];
+      fwNodes.forEach((node, idx) => {
+        const stateEl = node.querySelector('.fw-node-state');
+        if (pct >= layerThresholds[idx]) {
+          node.classList.remove('probing');
+          node.classList.add('bypassed');
+          stateEl.textContent = 'BYPASSED';
+        } else if (idx === 0 || pct >= layerThresholds[idx - 1]) {
+          node.classList.add('probing');
+          stateEl.textContent = 'INJECTING';
+        }
+      });
+
+      // Inject rapid breach packets
+      this.pushPacket(true);
+
+      if (this.lockedCells >= cells.length) {
+        clearInterval(this.breachTimer);
+        this.breachTimer = null;
+        this.breaching = false;
+        this.breachBadge.textContent = 'ROOT ACCESS';
+        this.breachBadge.className = 'badge badge-green';
+        this.cipherRateEl.textContent = 'KEY LOCKED';
+        this.cipherKeyOutEl.textContent = `KEY: ${target.finalKey}`;
+        audio.accessGranted();
+      }
+    }, 95);
+  }
+
+  startAmbientPackets() {
+    for (let i = 0; i < 8; i++) this.pushPacket(false);
+    this.pktInterval = setInterval(() => {
+      if (this.app.currentStage === 'desktop') {
+        this.pushPacket(false);
+      }
+    }, 1100);
+  }
+
+  pushPacket(isBreach) {
+    this.packetCounter++;
+    const target = INTRUSION_TARGETS[this.targetIdx];
+    const proto = PROTOS[Math.floor(Math.random() * PROTOS.length)];
+    const port = isBreach ? 443 : [22, 443, 8443, 5060, 1194][Math.floor(Math.random() * 5)];
+    const flag = isBreach ? 'INJECT' : Math.random() > 0.85 ? 'ENCRYPT' : 'SYN/ACK';
+    const ts = new Date().toISOString().slice(11, 19);
+
+    const payloadHex = this.generateHexBlock(target.name, proto, isBreach);
+    const pkt = { id: this.packetCounter, ts, proto, route: `185.220.41.9 → ${target.ip}:${port}`, flag, isBreach, payloadHex };
+    this.packets.unshift(pkt);
+    if (this.packets.length > 26) this.packets.pop();
+
+    this.packetCountEl.textContent = `${this.packetCounter} PKTS`;
+
+    const row = document.createElement('div');
+    row.className = 'pkt-row';
+    row.innerHTML = `
+      <span class="dim mono-num">${pkt.ts}</span>
+      <span class="pkt-proto">${pkt.proto}</span>
+      <span>${pkt.route}</span>
+      <span class="pkt-flag ${isBreach ? 'alert' : ''}">${pkt.flag}</span>
+    `;
+    row.addEventListener('click', () => {
+      audio.keyClick();
+      this.packetStreamEl.querySelectorAll('.pkt-row').forEach((r) => r.classList.remove('selected'));
+      row.classList.add('selected');
+      this.hexDumpEl.textContent = pkt.payloadHex;
+    });
+
+    this.packetStreamEl.prepend(row);
+    while (this.packetStreamEl.children.length > 26) {
+      this.packetStreamEl.lastElementChild.remove();
+    }
+
+    if (isBreach && this.packetCounter % 3 === 0) {
+      this.hexDumpEl.textContent = pkt.payloadHex;
+    }
+  }
+
+  generateHexBlock(targetName, proto, isBreach) {
+    const header = `FRAME #${this.packetCounter} // ${proto} // ${targetName} ${isBreach ? '[EXPLOIT RING-0]' : '[PASSIVE TAP]'}\n`;
+    let body = '';
+    const sampleAscii = isBreach
+      ? 'BT_PAYLOAD_0x440_BYPASS_OK..'
+      : 'UKG_SOD_ENC_STREAM_NOMINAL..';
+    for (let row = 0; row < 5; row++) {
+      const addr = (row * 16).toString(16).toUpperCase().padStart(4, '0');
+      const bytes = [];
+      for (let b = 0; b < 8; b++) bytes.push(randHex(2));
+      const asciiSlice = sampleAscii.slice((row * 5) % 14, ((row * 5) % 14) + 8);
+      body += `0x${addr}: ${bytes.join(' ')}  |${asciiSlice}|\n`;
+    }
+    return header + body;
+  }
+}
+
+
+// === js/modules/dossiers.js ===
+/**
+ * BLACKTHORNE OS — Module 04: Classified UK Intelligence Vault (Dossiers & Intercepts)
+ * Searchable STRAP 3 files, tactical wireframe portraits, clickable redaction bars, cross-module jumps.
+ */
+
+
+
+class DossierVault {
+  constructor(app) {
+    this.app = app;
+    this.listEl = document.getElementById('dossier-list');
+    this.viewerEl = document.getElementById('dossier-viewer');
+    this.searchInput = document.getElementById('dossier-search');
+    this.btnDeclassifyAll = document.getElementById('btn-declassify-all');
+
+    this.activeId = DOSSIERS[0].id;
+    this.revealedSet = new Set();
+
+    this.bindEvents();
+    this.renderList();
+    this.renderViewer();
+  }
+
+  bindEvents() {
+    this.searchInput.addEventListener('input', () => {
+      audio.keyClick();
+      this.renderList(this.searchInput.value.trim().toLowerCase());
+    });
+
+    this.btnDeclassifyAll.addEventListener('click', () => {
+      audio.accessGranted();
+      this.viewerEl.querySelectorAll('.redacted').forEach((el) => {
+        el.classList.add('revealed');
+        if (el.dataset.redKey) this.revealedSet.add(el.dataset.redKey);
+      });
+    });
+  }
+
+  renderList(filter = '') {
+    this.listEl.innerHTML = '';
+    const items = DOSSIERS.filter((d) => {
+      if (!filter) return true;
+      return (
+        d.title.toLowerCase().includes(filter) ||
+        d.code.toLowerCase().includes(filter) ||
+        d.id.toLowerCase().includes(filter) ||
+        d.location.toLowerCase().includes(filter)
+      );
+    });
+
+    items.forEach((d) => {
+      const card = document.createElement('div');
+      card.className = `dossier-item ${d.id === this.activeId ? 'active' : ''}`;
+      card.innerHTML = `
+        <div class="di-code">${d.id} · ${d.code}</div>
+        <div class="di-name">${d.title}</div>
+        <div class="di-meta">
+          <span>${d.status}</span>
+          <span>${d.clearance}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        audio.keyClick();
+        this.activeId = d.id;
+        this.renderList(this.searchInput.value.trim().toLowerCase());
+        this.renderViewer();
+      });
+      this.listEl.appendChild(card);
+    });
+  }
+
+  renderRichSegments(segments, dossierId, prefix) {
+    return segments
+      .map((seg, idx) => {
+        if (typeof seg === 'string') return seg;
+        const key = `${dossierId}-${prefix}-${idx}`;
+        const revealed = this.revealedSet.has(key) ? 'revealed' : '';
+        return `<span class="redacted ${revealed}" data-red-key="${key}" title="Click to decrypt redacted STRAP 3 segment">${seg.redacted}</span>`;
+      })
+      .join('');
+  }
+
+  buildPortraitSvg(seed) {
+    if (seed === 'farice') {
+      return `
+        <svg viewBox="0 0 100 110" aria-hidden="true">
+          <rect x="6" y="6" width="88" height="98" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+          <circle cx="50" cy="52" r="28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <path d="M16,66 Q38,44 50,52 T84,38" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="50" cy="52" r="4" fill="currentColor"/>
+          <line x1="12" y1="86" x2="88" y2="86" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        </svg>`;
+    }
+    return `
+      <svg viewBox="0 0 100 110" aria-hidden="true">
+        <rect x="5" y="5" width="90" height="100" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
+        <!-- Biometric silhouette wireframe -->
+        <ellipse cx="50" cy="40" rx="18" ry="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M20,98 C22,74 34,66 50,66 C66,66 78,74 80,98" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="36" y1="37" x2="45" y2="37" stroke="currentColor" stroke-width="1.3"/>
+        <line x1="55" y1="37" x2="64" y2="37" stroke="currentColor" stroke-width="1.3"/>
+        <line x1="50" y1="16" x2="50" y2="62" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+        <line x1="28" y1="40" x2="72" y2="40" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+        <rect x="30" y="20" width="40" height="40" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
+      </svg>`;
+  }
+
+  renderViewer() {
+    const d = DOSSIERS.find((x) => x.id === this.activeId) || DOSSIERS[0];
+    this.viewerEl.innerHTML = `
+      <div class="dv-header">
+        <div>
+          <div class="dv-stamp">${d.classification}</div>
+          <h2 class="dv-title">${d.title}</h2>
+          <div class="dv-subtitle">FILE REF: ${d.id} // ${d.code} // HANDLER: ${d.handler}</div>
+        </div>
+        <div class="dv-portrait">
+          ${this.buildPortraitSvg(d.portraitSeed)}
+          <div class="dv-portrait-tag">BIO-MATCH · VERIFIED</div>
+        </div>
+      </div>
+
+      <div class="dv-kv-grid">
+        <div class="dv-kv"><div class="dv-kv-label">STATUS</div><div class="dv-kv-val status-amber">${d.status}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">THREAT ASSESSMENT</div><div class="dv-kv-val status-crimson">${d.threat}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">LAST KNOWN CORRIDOR</div><div class="dv-kv-val">${d.location}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">DATE OF BIRTH / COMM</div><div class="dv-kv-val">${d.dob}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">NATIONALITY / ORIGIN</div><div class="dv-kv-val">${d.nationality}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">COMPARTMENT</div><div class="dv-kv-val">${d.clearance}</div></div>
+      </div>
+
+      <div class="dv-section">
+        <h4>EXECUTIVE ASSESSMENT (CLICK REDACTED BLOCKS TO DECLASSIFY)</h4>
+        <div class="dv-body-text">${this.renderRichSegments(d.summary, d.id, 'sum')}</div>
+      </div>
+
+      <div class="dv-section">
+        <h4>OPERATIONAL INTELLIGENCE &amp; FINANCIAL TELEMETRY</h4>
+        <div class="dv-body-text">${this.renderRichSegments(d.intel, d.id, 'int')}</div>
+      </div>
+
+      <div class="dv-section">
+        <h4>RECENT SIGINT &amp; COMMS INTERCEPTS</h4>
+        <div class="dv-body-text">
+          ${d.intercepts.map((line) => `<div style="margin-bottom:5px;color:#d9d4c7;">${line}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="dv-actions">
+        <button class="btn-tac btn-primary" id="btn-dv-trace" type="button">TRACE NODE ON SIGINT MAP</button>
+        <button class="btn-tac" id="btn-dv-cctv" type="button">OPEN LONDON SURVEILLANCE</button>
+      </div>
+    `;
+
+    // Bind clickable redacted blocks
+    this.viewerEl.querySelectorAll('.redacted').forEach((el) => {
+      el.addEventListener('click', () => {
+        audio.hopLock();
+        el.classList.toggle('revealed');
+        if (el.classList.contains('revealed')) {
+          this.revealedSet.add(el.dataset.redKey);
+        } else {
+          this.revealedSet.delete(el.dataset.redKey);
+        }
+      });
+    });
+
+    document.getElementById('btn-dv-trace').addEventListener('click', () => {
+      audio.hopLock();
+      if (this.app.sigintMap) {
+        this.app.sigintMap.setTargetById(d.nodeId);
+        this.app.sigintMap.triggerTracePulse();
+      }
+      this.app.setWorkspace('sigint');
+    });
+
+    document.getElementById('btn-dv-cctv').addEventListener('click', () => {
+      audio.keyClick();
+      this.app.setWorkspace('surveillance');
+    });
+  }
+}
+
+
+// === js/modules/surveillance.js ===
+/**
+ * BLACKTHORNE OS — Module 05: Surveillance CCTV Grid & Live Audio Intercept Deck
+ * Procedural 4-cam London feeds with moving targets, tracking boxes, FLIR/Amber optics, and interactive noise-filtered voice intercept.
+ */
+
+
+
+const CAM_META = [
+  { name: 'VAUXHALL CROSS', targetTag: 'SUBJ-01 [94.2%]', xSpeed: 0.42, yBase: 0.68 },
+  { name: 'CANARY WHARF B2', targetTag: 'SOKOLOV [97.8%]', xSpeed: -0.34, yBase: 0.64 },
+  { name: 'HEATHROW CARGO T4', targetTag: 'CRATE-74455', xSpeed: 0.25, yBase: 0.72 },
+  { name: 'WHITEHALL NORTH', targetTag: 'BADGE-WH0192', xSpeed: 0.28, yBase: 0.66 }
+];
+
+class SurveillanceDeck {
+  constructor(app) {
+    this.app = app;
+    this.gridEl = document.getElementById('cctv-grid');
+    this.canvases = [0, 1, 2, 3].map((i) => document.getElementById(`cctv-canvas-${i}`));
+    this.audioCanvas = document.getElementById('audio-wave-canvas');
+    this.transcriptEl = document.getElementById('audio-transcript');
+    this.filterSlider = document.getElementById('intercept-filter');
+    this.btnPlay = document.getElementById('btn-intercept-play');
+    this.btnGrid = document.getElementById('btn-cctv-grid');
+
+    this.opticsMode = 'amber'; // 'amber', 'thermal', 'mono'
+    this.focusedCam = null;
+    this.audioLive = true;
+    this.frameCount = 0;
+    this.transcriptStep = 0;
+
+    this.entities = CAM_META.map((m, i) => ({
+      x: 70 + i * 55,
+      dir: m.xSpeed >= 0 ? 1 : -1,
+      speed: Math.abs(m.xSpeed)
+    }));
+
+    this.bindEvents();
+    this.renderTranscript();
+    this.startLoops();
+  }
+
+  bindEvents() {
+    document.querySelectorAll('[data-optics]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.keyClick();
+        this.opticsMode = btn.dataset.optics;
+        document.querySelectorAll('[data-optics]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.cctv-cell').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        audio.keyClick();
+        const idx = Number(cell.dataset.cam);
+        if (this.focusedCam === idx) {
+          this.focusedCam = null;
+          this.gridEl.classList.remove('single-cam');
+          document.querySelectorAll('.cctv-cell').forEach((c) => c.classList.remove('focused'));
+        } else {
+          this.focusedCam = idx;
+          this.gridEl.classList.add('single-cam');
+          document.querySelectorAll('.cctv-cell').forEach((c) => c.classList.remove('focused'));
+          cell.classList.add('focused');
+        }
+      });
+    });
+
+    this.btnGrid.addEventListener('click', () => {
+      audio.keyClick();
+      this.focusedCam = null;
+      this.gridEl.classList.remove('single-cam');
+      document.querySelectorAll('.cctv-cell').forEach((c) => c.classList.remove('focused'));
+    });
+
+    this.btnPlay.addEventListener('click', () => {
+      audio.keyClick();
+      this.audioLive = !this.audioLive;
+      this.btnPlay.classList.toggle('active', this.audioLive);
+      this.btnPlay.textContent = this.audioLive ? '❚❚ LIVE' : '▶ PAUSED';
+    });
+
+    this.filterSlider.addEventListener('input', () => {
+      this.renderTranscript();
+    });
+  }
+
+  getPalette() {
+    if (this.opticsMode === 'thermal') {
+      return {
+        bg: '#080a16',
+        arch: 'rgba(84, 130, 198, 0.25)',
+        line: 'rgba(110, 165, 220, 0.35)',
+        subject: '#ff6a2b',
+        subjectHot: '#fff1a8',
+        box: '#ff5247',
+        hud: '#ffbf4d'
+      };
+    }
+    if (this.opticsMode === 'mono') {
+      return {
+        bg: '#0b0c0d',
+        arch: 'rgba(210, 210, 210, 0.14)',
+        line: 'rgba(210, 210, 210, 0.24)',
+        subject: '#d8d8d8',
+        subjectHot: '#ffffff',
+        box: '#e5a435',
+        hud: '#d9d4c7'
+      };
+    }
+    return {
+      bg: '#0b0a08',
+      arch: 'rgba(229, 164, 53, 0.13)',
+      line: 'rgba(229, 164, 53, 0.26)',
+      subject: '#e5a435',
+      subjectHot: '#ffe19c',
+      box: '#f25950',
+      hud: '#ffbf4d'
+    };
+  }
+
+  renderCamera(idx, canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const pal = this.getPalette();
+    const meta = CAM_META[idx];
+    const ent = this.entities[idx];
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Perspective architectural lines (corridor / street / tarmac)
+    const vx = w * (0.45 + idx * 0.04);
+    const vy = h * 0.38;
+    ctx.strokeStyle = pal.line;
+    ctx.lineWidth = 1;
+    const anchors = [[0, h], [w * 0.28, h], [w * 0.72, h], [w, h], [0, 0], [w, 0]];
+    anchors.forEach(([ax, ay]) => {
+      ctx.beginPath();
+      ctx.moveTo(vx, vy);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+    });
+
+    // Horizontal perspective depth lines
+    for (let i = 1; i <= 5; i++) {
+      const y = vy + ((h - vy) * (i * i)) / 25;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Structural pillars / buildings
+    ctx.fillStyle = pal.arch;
+    ctx.fillRect(14, 24, 38, h - 42);
+    ctx.fillRect(w - 58, 28, 44, h - 48);
+
+    // Move target silhouette smoothly
+    ent.x += ent.dir * ent.speed;
+    if (ent.x > w - 75 || ent.x < 65) ent.dir *= -1;
+    const sy = h * meta.yBase;
+
+    // Draw moving figure or crate/vehicle
+    ctx.fillStyle = pal.subject;
+    if (idx === 2) {
+      // Cargo vehicle silhouette
+      ctx.fillRect(ent.x - 24, sy - 18, 48, 22);
+      ctx.fillStyle = pal.subjectHot;
+      ctx.fillRect(ent.x + (ent.dir > 0 ? 18 : -22), sy - 14, 6, 12);
+    } else {
+      // Human operative silhouette with walking bob
+      const bob = Math.sin(this.frameCount * 0.2 + idx) * 1.8;
+      ctx.beginPath();
+      ctx.arc(ent.x, sy - 24 + bob, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(ent.x - 6, sy - 18 + bob, 12, 20);
+      ctx.fillStyle = pal.subjectHot;
+      ctx.fillRect(ent.x - 3, sy - 15 + bob, 6, 9);
+    }
+
+    // Facial/Object Recognition Tracking Reticle
+    const bx = ent.x - 20;
+    const by = sy - 36;
+    const bw = 40;
+    const bh = 46;
+    ctx.strokeStyle = pal.box;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = pal.box;
+    ctx.fillText(meta.targetTag, bx, by - 4);
+
+    // Camera optical grain (lightweight deterministic bars)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    for (let g = 0; g < 18; g++) {
+      const gx = (Math.sin(this.frameCount * 1.7 + g * 19 + idx) * 0.5 + 0.5) * w;
+      const gy = (Math.cos(this.frameCount * 2.3 + g * 31) * 0.5 + 0.5) * h;
+      ctx.fillRect(gx, gy, 18, 1);
+    }
+
+    // Bottom optical telemetry bar
+    const now = new Date();
+    const tc = `${now.toISOString().slice(11, 19)}:${String(this.frameCount % 24).padStart(2, '0')}`;
+    ctx.fillStyle = 'rgba(8, 9, 10, 0.72)';
+    ctx.fillRect(0, h - 18, w, 18);
+    ctx.fillStyle = pal.hud;
+    ctx.font = '500 9px "IBM Plex Mono", monospace';
+    ctx.fillText(`TC ${tc}  |  OPTICS: ${this.opticsMode.toUpperCase()}  |  LOCK: ACTIVE`, 8, h - 6);
+  }
+
+  renderAudioWave() {
+    const ctx = this.audioCanvas.getContext('2d');
+    const w = this.audioCanvas.width;
+    const h = this.audioCanvas.height;
+    const clarity = Number(this.filterSlider.value) / 100; // 0 = noisy, 1 = crisp
+
+    ctx.fillStyle = '#090b0c';
+    ctx.fillRect(0, 0, w, h);
+
+    // Center axis
+    ctx.strokeStyle = 'rgba(229, 164, 53, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+
+    // Multi-bar frequency + voice envelope
+    const bars = 68;
+    const step = w / bars;
+    for (let i = 0; i < bars; i++) {
+      const t = this.audioLive ? this.frameCount * 0.14 : 4.2;
+      const voice = Math.abs(Math.sin(i * 0.24 + t) * Math.cos(i * 0.09 - t * 0.7));
+      const noise = (1 - clarity) * Math.random() * 0.65;
+      const amp = Math.min(0.95, voice * 0.75 + noise);
+      const barH = Math.max(3, amp * (h - 14));
+
+      ctx.fillStyle = clarity > 0.55 ? '#e5a435' : '#cf433a';
+      ctx.fillRect(i * step + 1, (h - barH) / 2, step - 2, barH);
+    }
+  }
+
+  renderTranscript() {
+    const clarity = Number(this.filterSlider.value);
+    const isClean = clarity >= 55;
+    const visibleCount = Math.min(AUDIO_TRANSCRIPT_LINES.length, Math.max(3, this.transcriptStep + 3));
+    const slice = AUDIO_TRANSCRIPT_LINES.slice(0, visibleCount);
+
+    this.transcriptEl.innerHTML = slice
+      .map(
+        (line) => `
+        <div class="tr-line">
+          <span class="dim">[${line.ts} Z]</span>
+          <span class="tr-speaker">${line.speaker}:</span>
+          <span>${isClean ? line.clean : line.noisy}</span>
+        </div>`
+      )
+      .join('');
+    this.transcriptEl.scrollTop = this.transcriptEl.scrollHeight;
+  }
+
+  startLoops() {
+    const tick = () => {
+      if (this.app.currentStage === 'desktop') {
+        this.frameCount++;
+        this.canvases.forEach((canvas, idx) => {
+          if (canvas) this.renderCamera(idx, canvas);
+        });
+        this.renderAudioWave();
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+
+    // Advance live transcript every 4.5s while playing
+    setInterval(() => {
+      if (this.app.currentStage === 'desktop' && this.audioLive) {
+        this.transcriptStep = (this.transcriptStep + 1) % AUDIO_TRANSCRIPT_LINES.length;
+        this.renderTranscript();
+      }
+    }, 4500);
+  }
+}
+
+
+// === js/app.js ===
+/**
+ * BLACKTHORNE OS — Core Kernel Controller
+ * Orchestrates Stages (Uplink -> Login -> Desktop), Workspaces, Zulu Telemetry, and Hidden Film-Set Hotkeys.
+ */
+
+
+
+
+
+
+
+
+const WORKSPACES = ['command', 'terminal', 'sigint', 'intrusion', 'dossiers', 'surveillance'];
+
+class BlackthorneOS {
+  constructor() {
+    this.currentStage = 'uplink';
+    this.currentWorkspace = 'command';
+    this.operativeId = 'BT-049-KESTREL';
+    this.compartment = 'OMEGA-4';
+    this.movieMagic = false;
+    this.threatRed = false;
+
+    this.stageEls = {
+      uplink: document.getElementById('stage-uplink'),
+      login: document.getElementById('stage-login'),
+      desktop: document.getElementById('stage-desktop')
+    };
+
+    this.workspaceEl = document.getElementById('os-workspace');
+    this.flashModal = document.getElementById('flash-alert-modal');
+    this.directorModal = document.getElementById('director-modal');
+    this.magicLedDot = document.getElementById('magic-led-dot');
+    this.btnMagic = document.getElementById('btn-magic-led');
+    this.btnAudio = document.getElementById('btn-audio-toggle');
+    this.btnThreatcon = document.getElementById('btn-threatcon');
+
+    // Instantiate subsystems
+    this.uplinkLogin = new UplinkAndLoginController(this);
+    this.terminal = new ExploitTerminal(this);
+    this.sigintMap = new SigintMap(this);
+    this.intrusion = new IntrusionSuite(this);
+    this.dossiers = new DossierVault(this);
+    this.surveillance = new SurveillanceDeck(this);
+
+    this.bindControls();
+    this.bindFilmSetHotkeys();
+    this.startClocksAndTelemetry();
+
+    // Begin Take 1 at Stage 1 (Private Encrypted Connection Handshake)
+    this.resetTake();
+  }
+
+  bindControls() {
+    // Dock workspace buttons
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.keyClick();
+        this.setWorkspace(btn.dataset.workspace);
+      });
+    });
+
+    // Pane maximize / restore toggle buttons
+    document.querySelectorAll('.pane-expand-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.keyClick();
+        const target = btn.dataset.expand;
+        if (this.currentWorkspace === target) {
+          this.setWorkspace('command');
+        } else {
+          this.setWorkspace(target);
+        }
+      });
+    });
+
+    // Quick action dock buttons
+    document.getElementById('btn-quick-breach').addEventListener('click', () => {
+      this.setWorkspace('intrusion');
+      this.intrusion.startBreach();
+    });
+
+    document.getElementById('btn-quick-trace').addEventListener('click', () => {
+      this.setWorkspace('sigint');
+      this.sigintMap.rerouteHops();
+    });
+
+    document.getElementById('btn-quick-alert').addEventListener('click', () => {
+      this.showFlashAlert();
+    });
+
+    // Topbar toggles
+    this.btnMagic.addEventListener('click', () => this.toggleMovieMagic());
+    this.btnAudio.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('btn-director-help').addEventListener('click', () => this.toggleDirectorModal());
+    document.getElementById('btn-take-reset').addEventListener('click', () => this.resetTake());
+
+    this.btnThreatcon.addEventListener('click', () => {
+      audio.keyClick();
+      this.threatRed = !this.threatRed;
+      this.btnThreatcon.classList.toggle('threat-red', this.threatRed);
+      this.btnThreatcon.textContent = this.threatRed ? 'THREATCON: RED' : 'THREATCON: AMBER';
+    });
+
+    // Flash alert buttons
+    document.getElementById('btn-flash-reroute').addEventListener('click', () => {
+      this.hideFlashAlert();
+      this.sigintMap.rerouteHops();
+      this.terminal.printLine('[COUNTER-MEASURES] Proxy chain rotated. Hostile probe dropped.', 'term-ok');
+    });
+    document.getElementById('btn-flash-dismiss').addEventListener('click', () => this.hideFlashAlert());
+
+    // Director sheet close
+    document.getElementById('btn-close-director').addEventListener('click', () => this.toggleDirectorModal(false));
+  }
+
+  bindFilmSetHotkeys() {
+    window.addEventListener('keydown', (e) => {
+      // F1 or Alt+D: Director Control Sheet
+      if (e.key === 'F1' || (e.altKey && e.key.toLowerCase() === 'd')) {
+        e.preventDefault();
+        this.toggleDirectorModal();
+        return;
+      }
+
+      // F2 or Alt+M: Movie-Magic Keystroke Assist Toggle
+      if (e.key === 'F2' || (e.altKey && e.key.toLowerCase() === 'm')) {
+        e.preventDefault();
+        this.toggleMovieMagic();
+        return;
+      }
+
+      // F4: Trigger Priority FLASH Intercept Alert
+      if (e.key === 'F4') {
+        e.preventDefault();
+        this.showFlashAlert();
+        return;
+      }
+
+      // F8: Instant skip to Desktop (useful for filming mid-scene inserts)
+      if (e.key === 'F8') {
+        e.preventDefault();
+        this.mountDesktop(this.operativeId, this.compartment);
+        return;
+      }
+
+      // F9: Instant Take Reset back to Stage 1 Private Connection
+      if (e.key === 'F9') {
+        e.preventDefault();
+        this.resetTake();
+        return;
+      }
+
+      // Alt+S: Toggle synthesized tactical audio
+      if (e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        this.toggleAudio();
+        return;
+      }
+
+      // Alt+1..6: Quick workspace switching
+      if (e.altKey && e.key >= '1' && e.key <= '6' && this.currentStage === 'desktop') {
+        e.preventDefault();
+        const ws = WORKSPACES[Number(e.key) - 1];
+        if (ws) this.setWorkspace(ws);
+        return;
+      }
+
+      // Escape: Dismiss overlays
+      if (e.key === 'Escape') {
+        this.hideFlashAlert();
+        this.toggleDirectorModal(false);
+      }
+    });
+  }
+
+  goToStage(stageName) {
+    this.currentStage = stageName;
+    document.body.className = `stage-${stageName}`;
+    Object.entries(this.stageEls).forEach(([key, el]) => {
+      el.classList.toggle('active', key === stageName);
+    });
+
+    if (stageName === 'uplink') {
+      this.uplinkLogin.startUplink();
+    } else if (stageName === 'login') {
+      this.uplinkLogin.prepareLogin();
+    } else if (stageName === 'desktop') {
+      this.uplinkLogin.clearTimers();
+      this.sigintMap.resize();
+      setTimeout(() => document.getElementById('terminal-input')?.focus(), 160);
+    }
+  }
+
+  mountDesktop(operativeId, compartment) {
+    this.operativeId = operativeId || 'BT-049-KESTREL';
+    this.compartment = compartment || 'OMEGA-4';
+    document.getElementById('topbar-operator').textContent = `OP: ${this.operativeId}`;
+    this.terminal.initBanner(this.operativeId, this.compartment);
+    this.setWorkspace('command');
+    this.goToStage('desktop');
+  }
+
+  setWorkspace(name) {
+    if (!WORKSPACES.includes(name)) return;
+    this.currentWorkspace = name;
+    this.workspaceEl.className = `os-workspace ws-${name}`;
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.workspace === name);
+    });
+    if (name === 'sigint' || name === 'command') {
+      setTimeout(() => this.sigintMap.resize(), 40);
+    }
+    if (name === 'terminal') {
+      setTimeout(() => document.getElementById('terminal-input')?.focus(), 40);
+    }
+  }
+
+  resetTake() {
+    this.hideFlashAlert();
+    this.toggleDirectorModal(false);
+    this.intrusion.resetBreach();
+    this.goToStage('uplink');
+  }
+
+  toggleMovieMagic() {
+    this.movieMagic = !this.movieMagic;
+    audio.keyClick();
+    this.btnMagic.classList.toggle('active', this.movieMagic);
+    this.magicLedDot.classList.toggle('led-amber-on', this.movieMagic);
+  }
+
+  toggleAudio() {
+    const on = audio.toggle();
+    this.btnAudio.classList.toggle('active', on);
+    this.btnAudio.textContent = on ? 'AUDIO: ON' : 'AUDIO: OFF';
+  }
+
+  showFlashAlert() {
+    audio.flashAlert();
+    this.flashModal.classList.remove('hidden');
+  }
+
+  hideFlashAlert() {
+    this.flashModal.classList.add('hidden');
+  }
+
+  toggleDirectorModal(forceState) {
+    const show = typeof forceState === 'boolean' ? forceState : this.directorModal.classList.contains('hidden');
+    this.directorModal.classList.toggle('hidden', !show);
+  }
+
+  startClocksAndTelemetry() {
+    const zuluEls = [
+      document.getElementById('uplink-zulu'),
+      document.getElementById('login-zulu'),
+      document.getElementById('desktop-zulu')
+    ];
+    const statCpu = document.getElementById('stat-cpu');
+    const statMem = document.getElementById('stat-mem');
+    const statNet = document.getElementById('stat-net');
+
+    setInterval(() => {
+      const now = new Date();
+      const iso = now.toISOString();
+      const zulu = `${iso.slice(11, 19)}.${iso.slice(20, 21)} Z`;
+      zuluEls.forEach((el) => {
+        if (el) el.textContent = zulu;
+      });
+    }, 100);
+
+    setInterval(() => {
+      if (this.currentStage !== 'desktop') return;
+      const cpu = Math.round(24 + Math.random() * 28 + (this.intrusion.breaching ? 35 : 0));
+      const mem = (6.1 + Math.random() * 0.9).toFixed(1);
+      const net = (32 + Math.random() * 44 + (this.intrusion.breaching ? 65 : 0)).toFixed(1);
+      statCpu.textContent = `${Math.min(99, cpu)}%`;
+      statMem.textContent = `${mem}G`;
+      statNet.textContent = `${net} MB/s`;
+    }, 1400);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.blackthorneOS = new BlackthorneOS();
+});
+
+})();
+</script>
+</body>
+</html>

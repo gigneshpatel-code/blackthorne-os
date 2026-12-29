@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKTHORNE // UKG-SOD CLASSIFIED TERMINAL</title>
+  <link rel="stylesheet" href="./css/blackthorne.css" />
+</head>
+<body class="stage-uplink">
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       STAGE 1: ENCRYPTED PRIVATE CONNECTION HANDSHAKE
+       ========================================================= -->
+  <section id="stage-uplink" class="stage active" aria-label="Encrypted Private Connection Handshake">
+    <div class="classification-strip">
+      <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
+      <span>HM GOVERNMENT — SECRET OPERATIONS DEPARTMENT</span>
+      <span id="uplink-zulu">00:00:00.0 Z</span>
+    </div>
+
+    <div class="uplink-frame">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+
+      <div class="uplink-header">
+        <div class="crest-wrap">
+          <svg class="blackthorne-crest" viewBox="0 0 120 120" width="68" height="68" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="2" />
+            <polygon points="60,14 96,29 103,70 81,100 60,107 39,100 17,70 24,29" fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" />
+            <!-- Stylised Crown -->
+            <path d="M38,44 L44,29 L53,39 L60,24 L67,39 L76,29 L82,44 Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <line x1="36" y1="48" x2="84" y2="48" stroke="currentColor" stroke-width="1.5" />
+            <!-- Stylised Thorn Reticle & Blade -->
+            <circle cx="60" cy="72" r="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 3" />
+            <path d="M60,50 L64,72 L60,96 L56,72 Z" fill="currentColor" opacity="0.9" />
+            <path d="M38,72 L56,69 L60,72 L56,75 Z M82,72 L64,69 L60,72 L64,75 Z" fill="currentColor" opacity="0.85" />
+            <path d="M44,57 L50,63 M76,57 L70,63 M44,87 L50,81 M76,87 L70,81" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div class="uplink-title-group">
+          <div class="agency-kicker">HIS MAJESTY'S GOVERNMENT · CABINET OFFICE ANNEX</div>
+          <h1 class="agency-title">BLACKTHORNE</h1>
+          <div class="agency-sub">SECRET OPERATIONS DEPARTMENT // PRIVATE CIRCUIT GATEWAY v4.7</div>
+        </div>
+        <div class="uplink-meta">
+          <div>ASSET ID: <span>MOD-SOD-BT-0944</span></div>
+          <div>TEMPEST: <span class="status-ok">CLASS-A SHIELDED</span></div>
+          <div>CIPHER: <span>ML-KEM-1024 / X25519</span></div>
+        </div>
+      </div>
+
+      <div class="uplink-grid">
+        <!-- Left: Relay Chain Visualiser -->
+        <div class="uplink-panel">
+          <div class="panel-head">
+            <span>ENCRYPTED RELAY TOPOLOGY</span>
+            <span id="uplink-circuit-state" class="badge badge-amber">INITIALISING</span>
+          </div>
+          <div class="relay-chain" id="relay-chain">
+            <div class="relay-node" data-hop="0">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 01 · LONDON-VAUXHALL [GW-04]</div>
+                <div class="relay-meta">10.44.8.19 · FIBRE DARKLINE · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="1">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 02 · MENWITH-HILL [RELAY-7B]</div>
+                <div class="relay-meta">172.29.114.2 · UKUSA-ENC · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="2">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 03 · REYKJAVIK [SUBSEA-FARICE]</div>
+                <div class="relay-meta">185.220.41.9 · ZERO-LOG PROXY · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+            <div class="relay-link"></div>
+            <div class="relay-node" data-hop="3">
+              <div class="relay-dot"></div>
+              <div class="relay-info">
+                <div class="relay-name">HOP 04 · BLACKTHORNE-CORE [WHITEHALL-SUB]</div>
+                <div class="relay-meta">198.51.100.1 · AIR-GAP BRIDGE · <span class="hop-ms">-- ms</span></div>
+              </div>
+              <div class="relay-status">WAIT</div>
+            </div>
+          </div>
+
+          <div class="handshake-fingerprint">
+            <div class="fp-label">SESSION EPHEMERAL KEY FINGERPRINT</div>
+            <div class="fp-hex" id="uplink-fingerprint">0000:0000:0000:0000:0000:0000:0000:0000</div>
+          </div>
+        </div>
+
+        <!-- Right: Live Handshake Telemetry Log & Signal Canvas -->
+        <div class="uplink-panel">
+          <div class="panel-head">
+            <span>CRYPTOGRAPHIC HANDSHAKE LOG</span>
+            <span id="uplink-progress-pct" class="mono-num">0%</span>
+          </div>
+          <div class="uplink-log" id="uplink-log" aria-live="polite"></div>
+          <div class="uplink-signal-box">
+            <canvas id="uplink-signal-canvas" width="460" height="72"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="uplink-footer">
+        <div class="progress-track">
+          <div class="progress-fill" id="uplink-progress-bar"></div>
+        </div>
+        <div class="uplink-footer-row">
+          <span id="uplink-status-text">NEGOTIATING POST-QUANTUM PRIVATE TUNNEL...</span>
+          <button id="btn-uplink-proceed" class="btn-tac" type="button">ESTABLISH CLEARANCE GATEWAY &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAGE 2: BLACKTHORNE CLEARANCE LOGIN
+       ========================================================= -->
+  <section id="stage-login" class="stage" aria-label="Blackthorne Clearance Authentication">
+    <div class="classification-strip">
+      <span>UK EYES ONLY // TOP SECRET // STRAP 3</span>
+      <span>PRIVATE CIRCUIT LOCKED · 4-HOP ONION · ZERO TRACE</span>
+      <span id="login-zulu">00:00:00.0 Z</span>
+    </div>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+
+        <div class="login-emblem-col">
+          <svg class="blackthorne-crest large" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="2" />
+            <polygon points="60,14 96,29 103,70 81,100 60,107 39,100 17,70 24,29" fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" />
+            <path d="M38,44 L44,29 L53,39 L60,24 L67,39 L76,29 L82,44 Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <line x1="36" y1="48" x2="84" y2="48" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="60" cy="72" r="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 3" />
+            <path d="M60,50 L64,72 L60,96 L56,72 Z" fill="currentColor" opacity="0.9" />
+            <path d="M38,72 L56,69 L60,72 L56,75 Z M82,72 L64,69 L60,72 L64,75 Z" fill="currentColor" opacity="0.85" />
+            <path d="M44,57 L50,63 M76,57 L70,63 M44,87 L50,81 M76,87 L70,81" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <div class="login-agency-name">BLACKTHORNE</div>
+          <div class="login-agency-dept">SECRET OPERATIONS DEPARTMENT</div>
+          <div class="login-agency-ministry">HM GOVERNMENT · UNITED KINGDOM</div>
+
+          <div class="circuit-summary">
+            <div class="cs-row"><span>CIRCUIT</span><span class="status-ok">ESTABLISHED</span></div>
+            <div class="cs-row"><span>EXIT NODE</span><span>WHITEHALL-SUB-01</span></div>
+            <div class="cs-row"><span>LATENCY</span><span class="mono-num">14.2 ms</span></div>
+            <div class="cs-row"><span>HARDWARE KEY</span><span id="hw-token-state" class="status-amber">INSERTED · SLOT A</span></div>
+          </div>
+
+          <div class="osa-notice">
+            <div class="osa-head">OFFICIAL SECRETS ACT 1989 — SECTION 1</div>
+            <p>
+              THIS SYSTEM IS THE PROPERTY OF HIS MAJESTY'S GOVERNMENT. UNAUTHORISED ACCESS,
+              DISCLOSURE, OR RETENTION OF CLASSIFIED MATERIAL CONSTITUTES A CRIMINAL OFFENCE.
+              ALL KEYSTROKES, PACKETS, AND BIOMETRIC HASHES ARE AUDITED UNDER WARRANT BT-440.
+            </p>
+          </div>
+        </div>
+
+        <div class="login-form-col">
+          <div class="panel-head">
+            <span>OPERATIVE CLEARANCE VERIFICATION</span>
+            <span class="badge badge-crimson">STRAP 3</span>
+          </div>
+
+          <form id="login-form" autocomplete="off" spellcheck="false">
+            <div class="field-group">
+              <label for="input-operative-id">OPERATIVE IDENTIFIER // SERVICE CODE</label>
+              <div class="input-wrap">
+                <span class="input-prefix">ID&gt;</span>
+                <input
+                  id="input-operative-id"
+                  name="operativeId"
+                  type="text"
+                  placeholder="BT-049-KESTREL"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="input-passphrase">CLEARANCE PASSPHRASE // CIPHER KEY</label>
+              <div class="input-wrap">
+                <span class="input-prefix">KY&gt;</span>
+                <input
+                  id="input-passphrase"
+                  name="passphrase"
+                  type="password"
+                  placeholder="••••••••••••••••"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="select-compartment">COMPARTMENT ACCESS TIER</label>
+              <div class="input-wrap">
+                <span class="input-prefix">LV&gt;</span>
+                <select id="select-compartment" name="compartment">
+                  <option value="OMEGA-4">OMEGA-4 // ACTIVE CYBER OPERATIONS</option>
+                  <option value="STRAP-3">STRAP-3 // SIGNALS &amp; COVERT INTERCEPT</option>
+                  <option value="DIRECTORATE">DIRECTORATE // FULL EXECUTIVE OVERRIDE</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="token-verify-box" id="token-verify-box">
+              <div class="biometric-grid">
+                <canvas id="biometric-canvas" width="94" height="94"></canvas>
+                <div class="biometric-readout">
+                  <div class="bio-line">CRYPTO-TOKEN: <span id="bio-token-status">READY (FIDO2-MOD)</span></div>
+                  <div class="bio-line">PALM/RETINAL HASH: <span id="bio-hash">STANDBY</span></div>
+                  <div class="bio-line">CLEARANCE CHECK: <span id="bio-clearance">AWAITING CREDENTIALS</span></div>
+                  <div class="bio-bar-track"><div class="bio-bar-fill" id="bio-bar-fill"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="login-error-banner" class="login-error hidden" role="alert">
+              <span>&#9888; AUTHENTICATION REJECTED — INVALID CLEARANCE HASH // INCIDENT LOGGED TO WHITEHALL</span>
+            </div>
+
+            <div class="login-actions">
+              <button type="submit" id="btn-authenticate" class="btn-tac btn-primary">
+                AUTHENTICATE &amp; MOUNT OS
+              </button>
+              <button type="button" id="btn-renegotiate" class="btn-tac btn-ghost">
+                RENEGOTIATE TUNNEL
+              </button>
+            </div>
+          </form>
+
+          <div class="login-footnote">
+            <span>NODE: BT-GW-LDN-09</span>
+            <span>TERMINAL: HARDENED-TTY0</span>
+            <span>AUDIT: ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAGE 3: BLACKTHORNE OS DESKTOP
+       ========================================================= -->
+  <section id="stage-desktop" class="stage" aria-label="Blackthorne Tactical Operating System">
+    <!-- Top Tactical Telemetry Bar -->
+    <header class="os-topbar">
+      <div class="topbar-left">
+        <div class="os-brand">
+          <svg class="blackthorne-crest mini" viewBox="0 0 120 120" width="22" height="22" aria-hidden="true">
+            <polygon points="60,6 104,24 112,72 86,108 60,116 34,108 8,72 16,24" fill="none" stroke="currentColor" stroke-width="4" />
+            <path d="M60,34 L66,68 L60,96 L54,68 Z" fill="currentColor" />
+            <path d="M36,68 L54,64 L60,68 L54,72 Z M84,68 L66,64 L60,68 L66,72 Z" fill="currentColor" />
+          </svg>
+          <span class="os-brand-name">BLACKTHORNE</span>
+          <span class="os-brand-ver">SOD-OS 4.7.2</span>
+        </div>
+        <span class="topbar-pill pill-crimson">TOP SECRET // STRAP 3</span>
+        <span class="topbar-operator" id="topbar-operator">OP: BT-049-KESTREL</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="circuit-chip">
+          <span class="led led-green"></span>
+          <span>4-HOP VPN</span>
+          <span class="dim">|</span>
+          <span id="topbar-route">LDN &rarr; MWH &rarr; REK &rarr; WHL</span>
+        </div>
+        <div class="telemetry-mini">
+          <span>CPU <strong id="stat-cpu" class="mono-num">34%</strong></span>
+          <span>MEM <strong id="stat-mem" class="mono-num">6.4G</strong></span>
+          <span>TX/RX <strong id="stat-net" class="mono-num">48.2 MB/s</strong></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
+        <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
+        <div class="topbar-controls">
+          <button id="btn-magic-led" class="icon-btn" type="button" title="Movie-Magic Keystroke Assist (F2)">
+            <span class="led" id="magic-led-dot"></span><span>ASSIST</span>
+          </button>
+          <button id="btn-audio-toggle" class="icon-btn" type="button" title="Toggle Tactical Audio (Alt+S)">AUDIO: OFF</button>
+          <button id="btn-director-help" class="icon-btn" type="button" title="Director Control Sheet (F1)">F1</button>
+          <button id="btn-take-reset" class="icon-btn" type="button" title="Reset Take to Handshake (F9)">&#8634;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main OS Shell: Left Tactical Dock + Tiling Workspace -->
+    <div class="os-body">
+      <nav class="os-dock" aria-label="Workspace Modules">
+        <div class="dock-section-label">WORKSPACES</div>
+        <button class="dock-btn active" data-workspace="command" type="button">
+          <span class="dock-num">01</span>
+          <span class="dock-label">COMMAND GRID</span>
+          <span class="dock-sub">4-PANE OPS</span>
+        </button>
+        <button class="dock-btn" data-workspace="terminal" type="button">
+          <span class="dock-num">02</span>
+          <span class="dock-label">EXPLOIT SHELL</span>
+          <span class="dock-sub">ROOT CONSOLE</span>
+        </button>
+        <button class="dock-btn" data-workspace="sigint" type="button">
+          <span class="dock-num">03</span>
+          <span class="dock-label">SIGINT MAP</span>
+          <span class="dock-sub">PROXY &amp; TRACK</span>
+        </button>
+        <button class="dock-btn" data-workspace="intrusion" type="button">
+          <span class="dock-num">04</span>
+          <span class="dock-label">CIPHER SUITE</span>
+          <span class="dock-sub">BREACH &amp; HEX</span>
+        </button>
+        <button class="dock-btn" data-workspace="dossiers" type="button">
+          <span class="dock-num">05</span>
+          <span class="dock-label">INTEL VAULT</span>
+          <span class="dock-sub">STRAP-3 FILES</span>
+        </button>
+        <button class="dock-btn" data-workspace="surveillance" type="button">
+          <span class="dock-num">06</span>
+          <span class="dock-label">OPTICS &amp; COMMS</span>
+          <span class="dock-sub">CCTV + AUDIO</span>
+        </button>
+
+        <div class="dock-divider"></div>
+        <div class="dock-section-label">QUICK ACTIONS</div>
+        <button class="dock-action" id="btn-quick-breach" type="button">&#9656; LAUNCH BREACH</button>
+        <button class="dock-action" id="btn-quick-trace" type="button">&#9678; TRACE TARGET</button>
+        <button class="dock-action dock-action-danger" id="btn-quick-alert" type="button">&#9888; FLASH INTERCEPT</button>
+
+        <div class="dock-footer">
+          <div class="dock-meter">
+            <span>ZERO-TRACE</span>
+            <span class="status-ok">ACTIVE</span>
+          </div>
+          <div class="dock-meter">
+            <span>KERNEL</span>
+            <span>6.11-MOD</span>
+          </div>
+          <div class="dock-meter">
+            <span>WARRANT</span>
+            <span>BT-440</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Workspace Canvas (CSS Grid rearranges panes per active workspace!) -->
+      <main id="os-workspace" class="os-workspace ws-command">
+        <!-- PANE 1: INTERACTIVE EXPLOIT TERMINAL -->
+        <section class="os-pane" id="pane-terminal" data-pane="terminal">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-01</span>
+              <span>BLACKTHORNE EXPLOIT SHELL // TTY-0</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn" id="btn-term-script" type="button" title="Run Sample Intrusion Payload">RUN PAYLOAD</button>
+              <button class="mini-btn" id="btn-term-clear" type="button">CLEAR</button>
+              <button class="mini-btn pane-expand-btn" data-expand="terminal" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content terminal-layout">
+            <div class="terminal-output" id="terminal-output" tabindex="0"></div>
+            <div class="terminal-input-row">
+              <span class="term-prompt" id="term-prompt">kestrel@blackthorne:~/ops#</span>
+              <input
+                type="text"
+                id="terminal-input"
+                class="term-input"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Type command (help, scan, trace, decrypt, inject, exfil, cctv)..."
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- PANE 2: GLOBAL PROXY & SIGINT TARGET MAP -->
+        <section class="os-pane" id="pane-sigint" data-pane="sigint">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-02</span>
+              <span>SIGINT RELAY &amp; TARGET TRACKING</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn active" id="btn-map-global" type="button">GLOBAL</button>
+              <button class="mini-btn" id="btn-map-europe" type="button">UK / EUR</button>
+              <button class="mini-btn" id="btn-map-reroute" type="button">REROUTE HOPS</button>
+              <button class="mini-btn" id="btn-map-ping" type="button">TRACE LOCK</button>
+              <button class="mini-btn pane-expand-btn" data-expand="sigint" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content sigint-layout">
+            <div class="map-stage">
+              <canvas id="sigint-map-canvas"></canvas>
+              <div class="map-hud-tl">
+                <div>SAT LINK: <span class="status-ok">SKYNET-5D LOCKED</span></div>
+                <div>TARGET: <span id="map-target-label" class="status-amber">MOSCOW-CORE-07 [55.7558°N, 37.6173°E]</span></div>
+              </div>
+              <div class="map-hud-bl" id="map-hop-readout">
+                ROUTE: LDN-VAUXHALL &rarr; MENWITH-HILL &rarr; REYKJAVIK &rarr; ZURICH &rarr; MOSCOW-CORE-07
+              </div>
+            </div>
+            <aside class="sigint-sidebar">
+              <div class="sub-head">ACTIVE NODES (CLICK TO TARGET)</div>
+              <div class="node-list" id="sigint-node-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PANE 3: LIVE INTRUSION & CIPHER CRACKER SUITE -->
+        <section class="os-pane" id="pane-intrusion" data-pane="intrusion">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-03</span>
+              <span>INTRUSION &amp; CIPHER SUITE</span>
+            </div>
+            <div class="pane-tools">
+              <select id="intrusion-target-select" class="mini-select" aria-label="Intrusion Target">
+                <option value="0">KREMLIN-SAT-UPLINK [194.84.22.14]</option>
+                <option value="1">GENEVA-SWIFT-VAULT [185.40.91.202]</option>
+                <option value="2">KALININGRAD-SIGINT [91.198.174.44]</option>
+                <option value="3">PORT-DOVER-SCADA [10.88.210.7]</option>
+              </select>
+              <button class="mini-btn btn-accent" id="btn-execute-breach" type="button">EXECUTE BREACH</button>
+              <button class="mini-btn" id="btn-reset-breach" type="button">RESET</button>
+              <button class="mini-btn pane-expand-btn" data-expand="intrusion" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content intrusion-layout">
+            <div class="intrusion-top">
+              <div class="firewall-box">
+                <div class="sub-head">
+                  <span>FIREWALL LAYER BYPASS</span>
+                  <span id="breach-status-badge" class="badge badge-amber">STANDBY</span>
+                </div>
+                <div class="fw-layers" id="fw-layers"></div>
+                <div class="breach-progress-row">
+                  <div class="progress-track"><div class="progress-fill" id="breach-progress-bar"></div></div>
+                  <span id="breach-pct" class="mono-num">0%</span>
+                </div>
+              </div>
+
+              <div class="cipher-box">
+                <div class="sub-head">
+                  <span>AES-256 / RSA-4096 KEY MATRIX</span>
+                  <span id="cipher-rate" class="mono-num">0.00 MH/s</span>
+                </div>
+                <div class="cipher-matrix" id="cipher-matrix"></div>
+                <div class="cipher-key-out" id="cipher-key-out">KEY: [ LOCKED — AWAITING INJECTION ]</div>
+              </div>
+            </div>
+
+            <div class="packet-box">
+              <div class="sub-head">
+                <span>LIVE PACKET INTERCEPT STREAM</span>
+                <span id="packet-count" class="mono-num">0 PKTS</span>
+              </div>
+              <div class="packet-split">
+                <div class="packet-stream" id="packet-stream"></div>
+                <div class="hex-inspector">
+                  <div class="hex-head">PAYLOAD HEX INSPECTOR</div>
+                  <pre id="hex-dump">Select any intercepted packet or execute breach to inspect memory frames...</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANE 4: CLASSIFIED DOSSIER & INTELLIGENCE VAULT -->
+        <section class="os-pane" id="pane-dossiers" data-pane="dossiers">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-04</span>
+              <span>CLASSIFIED DOSSIERS // UK EYES ONLY</span>
+            </div>
+            <div class="pane-tools">
+              <input type="text" id="dossier-search" class="mini-input" placeholder="FILTER ARCHIVE..." />
+              <button class="mini-btn" id="btn-declassify-all" type="button">DECLASSIFY ALL</button>
+              <button class="mini-btn pane-expand-btn" data-expand="dossiers" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content dossiers-layout">
+            <aside class="dossier-list" id="dossier-list"></aside>
+            <article class="dossier-viewer" id="dossier-viewer"></article>
+          </div>
+        </section>
+
+        <!-- PANE 5: SURVEILLANCE / CCTV & AUDIO INTERCEPT -->
+        <section class="os-pane" id="pane-surveillance" data-pane="surveillance">
+          <div class="pane-header">
+            <div class="pane-title">
+              <span class="pane-id">MOD-05</span>
+              <span>OPTICS SURVEILLANCE &amp; SIGINT AUDIO</span>
+            </div>
+            <div class="pane-tools">
+              <button class="mini-btn active" data-optics="amber" type="button">AMBER-NV</button>
+              <button class="mini-btn" data-optics="thermal" type="button">FLIR</button>
+              <button class="mini-btn" data-optics="mono" type="button">RAW-BW</button>
+              <button class="mini-btn" id="btn-cctv-grid" type="button">4-CAM GRID</button>
+              <button class="mini-btn pane-expand-btn" data-expand="surveillance" type="button" title="Focus Module">&#9723;</button>
+            </div>
+          </div>
+          <div class="pane-content surveillance-layout">
+            <div class="cctv-grid" id="cctv-grid">
+              <div class="cctv-cell" data-cam="0">
+                <canvas id="cctv-canvas-0" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-01 // VAUXHALL CROSS NORTH</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="1">
+                <canvas id="cctv-canvas-1" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-02 // CANARY WHARF GARAGE B2</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="2">
+                <canvas id="cctv-canvas-2" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-03 // HEATHROW CARGO T4 GATE</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+              <div class="cctv-cell" data-cam="3">
+                <canvas id="cctv-canvas-3" width="360" height="200"></canvas>
+                <div class="cctv-label">CAM-04 // WHITEHALL ANNEX PERIMETER</div>
+                <div class="cctv-rec"><span class="rec-dot"></span>REC · 24FPS</div>
+              </div>
+            </div>
+
+            <div class="audio-intercept-panel">
+              <div class="sub-head">
+                <span>LIVE VOICE INTERCEPT · FREQ 438.925 MHz [ENCRYPTED DMR]</span>
+                <div class="audio-controls-inline">
+                  <button class="mini-btn active" id="btn-intercept-play" type="button">&#9646;&#9646; LIVE</button>
+                  <label class="filter-slider-label">
+                    NOISE FILTER
+                    <input type="range" id="intercept-filter" min="0" max="100" value="72" />
+                  </label>
+                </div>
+              </div>
+              <div class="audio-body">
+                <canvas id="audio-wave-canvas" width="480" height="76"></canvas>
+                <div class="audio-transcript" id="audio-transcript"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PRIORITY FLASH INTERCEPT OVERLAY (F4)
+       ========================================================= -->
+  <div id="flash-alert-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+    <div class="flash-alert-box">
+      <div class="flash-banner">FLASH // PRIORITY INTERCEPT // UK EYES ONLY</div>
+      <div class="flash-body">
+        <div class="flash-code">ALERT REF: BT-FLASH-904 // COUNTER-INTRUSION DETECTED</div>
+        <h2 class="flash-title">UNAUTHORISED SIGNAL TRACE ON NODE REYKJAVIK-03</h2>
+        <p class="flash-desc">
+          Hostile packet probe originated from <code>194.84.22.14</code> targeting active Blackthorne
+          uplink circuit. Automated chaff injection armed. Recommend immediate hop rotation or
+          hard circuit purge.
+        </p>
+        <div class="flash-actions">
+          <button id="btn-flash-reroute" class="btn-tac btn-primary" type="button">ROTATE PROXY CHAIN &amp; DISMISS</button>
+          <button id="btn-flash-dismiss" class="btn-tac btn-ghost" type="button">ACKNOWLEDGE [ESC]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DIRECTOR'S FILM-SET CONTROL SHEET OVERLAY (F1)
+       ========================================================= -->
+  <div id="director-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="director-box">
+      <div class="panel-head">
+        <span>PRODUCTION / DIRECTOR CONTROL SHEET (NOT VISIBLE ON CAMERA)</span>
+        <button id="btn-close-director" class="mini-btn" type="button">CLOSE [ESC / F1]</button>
+      </div>
+      <div class="director-grid">
+        <div class="director-col">
+          <h3>FILM-SET HOTKEYS</h3>
+          <ul class="hotkey-list">
+            <li><kbd>F1</kbd> or <kbd>Alt+D</kbd> — Toggle this Director Control Sheet</li>
+            <li><kbd>F2</kbd> or <kbd>Alt+M</kbd> — Toggle <strong>Movie-Magic Auto-Type</strong> (actor can press any keys during Login or Terminal and realistic credentials/exploits type cleanly!)</li>
+            <li><kbd>F4</kbd> — Trigger dramatic <strong>FLASH Priority Intercept Alert</strong></li>
+            <li><kbd>F8</kbd> — Instant jump straight to OS Desktop (skip handshake/login)</li>
+            <li><kbd>F9</kbd> — <strong>Instant Take Reset</strong> back to Stage 1 Private Connection</li>
+            <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch workspaces cleanly without mouse</li>
+            <li><kbd>Alt+S</kbd> — Toggle subtle synthesized tactical sound effects</li>
+            <li><kbd>Shift+Enter</kbd> on Login — Trigger dramatic <strong>ACCESS DENIED</strong> take</li>
+          </ul>
+        </div>
+        <div class="director-col">
+          <h3>LOGIN &amp; TERMINAL CHEAT SHEET</h3>
+          <p class="dir-note">
+            <strong>Login Screen:</strong> Any Operative ID &amp; Passphrase works (e.g., <code>BT-049-KESTREL</code>). Type <code>DENY</code> or press <kbd>Shift+Enter</kbd> to trigger a realistic Access Denied rejection.
+          </p>
+          <p class="dir-note">
+            <strong>Interactive Terminal Commands:</strong><br />
+            <code>help</code>, <code>scan &lt;target&gt;</code>, <code>trace &lt;city&gt;</code>, <code>decrypt</code>,
+            <code>inject</code>, <code>exfil</code>, <code>intercept</code>, <code>dossier</code>,
+            <code>cctv</code>, <code>status</code>, <code>alert</code>, <code>purge</code>, <code>clear</code>
+          </p>
+          <p class="dir-note">
+            <strong>Tip for Filming:</strong> Press <kbd>F11</kbd> in your browser for full-screen kiosk framing with zero browser chrome.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
