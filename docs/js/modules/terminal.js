@@ -243,9 +243,12 @@ export class ExploitTerminal {
         this.app.setWorkspace('surveillance');
         break;
 
+      case 'target':
+      case 'hvt':
       case 'dossier':
       case 'vault':
-        this.printLine('[VAULT] Opening UK EYES ONLY // STRAP 3 Classified Dossiers...', 'term-cyan');
+        this.printLine('[VAULT] Opening HIGH VALUE TARGET dossier: ALEXEI VIKTOROVICH MOROZOV [BT-HVT-001]...', 'term-warn');
+        if (this.app.dossiers) this.app.dossiers.selectDossierById('BT-HVT-001');
         this.app.setWorkspace('dossiers');
         break;
 

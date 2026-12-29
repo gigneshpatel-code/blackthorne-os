@@ -48,6 +48,53 @@ export const INTRUSION_TARGETS = [
 
 export const DOSSIERS = [
   {
+    id: 'BT-HVT-001',
+    isTarget: true,
+    code: 'HIGH VALUE TARGET // OP IRONCLAD',
+    title: 'ALEXEI VIKTOROVICH MOROZOV',
+    nativeName: 'Алексей Викторович Морозов',
+    classification: 'TOP SECRET // UK EYES ONLY // STRAP 3',
+    status: 'ACTIVE TARGET — PRIORITY 1',
+    clearance: 'OMEGA-4',
+    location: 'LONDON (MAYFAIR) / MOSCOW / LIMASSOL',
+    nodeId: 'MSK',
+    dob: '19 NOV 1972 · LENINGRAD, USSR',
+    nationality: 'RUSSIAN FEDERATION (DIPLOMATIC)',
+    handler: 'DIR. A. CALDWELL // GAMBIT',
+    threat: 'TIER-1 HIGH VALUE TARGET',
+    photo: './assets/hvt-morozov.jpg',
+    photoCaption: 'SURVEILLANCE · WHITEHALL SW1 · 99.4% MATCH',
+    publicRole: 'Chairman, Severny Energy & Arctic Maritime Holdings (Moscow / Limassol); Former Deputy Director, Federal Agency for Special Communications (FAPSI)',
+    sanctions: 'HM TREASURY OFSI (UK-RUS-4912) · EU COUNCIL REG. 269/2014 · US OFAC SDN',
+    passports: 'RU Diplomatic #74-8829104 (Active) · CY #C-409112 (Revoked 2023) · MT Alias "A. V. Volkov"',
+    ukFootprint: 'Belgravia Grade-II Residence (BVI: Kestrel Meridian Ltd) · £184M Frozen Assets (London / Zurich)',
+    biometrics: '183 cm · 86 kg · Slate-Grey Eyes · 1.8cm Left Clavicle Scar · Voiceprint Locked (DMR)',
+    associates: [
+      'V. Sokolov — Cryptographer & Technical Courier (Confirmed Canary Wharf Garage B2)',
+      'M. Hargreaves — Cabinet Office JIC Liaison (Suspected Internal Leak — Active Counter-Intel Audit)',
+      'S. Petrov — Chief Counsel, Severny Maritime Trust (Limassol / Zurich Clearing)'
+    ],
+    summary: [
+      'Sanctioned Russian energy-logistics billionaire and former senior FAPSI signals strategist publicly profiled across UK financial press as chairman of ',
+      { redacted: 'SEVERNY ENERGY & ARCTIC MARITIME HOLDINGS' },
+      '. Joint Intelligence Committee (JIC) assessment confirms his commercial Arctic LNG hydrographic fleet provides dual-use cover for ',
+      { redacted: 'NORTH ATLANTIC SUBSEA CABLE MAPPING (FARICE-1 / GIUK GAP)' },
+      ' and direct offshore financing of state-backed cyber directorate infrastructure.'
+    ],
+    intel: [
+      'Despite HM Treasury OFSI asset freezes enacted in 2022, Morozov continues directing UK operations through ',
+      { redacted: 'ZURICH-PRIVATE-902 & KESTREL MERIDIAN LTD (BVI)' },
+      '. Intercepted SWIFT metadata ties a £4,850,000 tranche authorised by Morozov to ',
+      { redacted: 'GRU UNIT 74455 (VANGUARD-NORTH) UK TELECOMS INTRUSION' },
+      '. Subject entered UK airspace at Farnborough via diplomatic tail override; authorised under Warrant BT-440-HVT for live surveillance, full-spectrum SIGINT lock, and silent asset exfiltration.'
+    ],
+    intercepts: [
+      '[06 DEC 2026 · 21:14 Z] AIR-ADS-B: Gulfstream G650 (reg T7-MRZ, ex RA-09844) landed Farnborough EGHL under diplomatic transit waiver.',
+      '[19 DEC 2026 · 01:42 Z] OPTICS-SW1: Subject photographed departing Whitehall / Mayfair corridor; two counter-surveillance escorts identified.',
+      '[TODAY · 02:58 Z] SIGINT-ZRH: One-time hardware token #88412 authenticated from London Mayfair cell to Zurich Dark-IX clearing vault.'
+    ]
+  },
+  {
     id: 'BT-FILE-7741',
     code: 'OP IRONCLAD // STRAP 3',
     title: 'VIKTOR SOKOLOV',

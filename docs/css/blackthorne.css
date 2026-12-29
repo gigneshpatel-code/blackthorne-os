@@ -2151,3 +2151,139 @@ input[type="text"], input[type="password"] {
   gap: 8px;
 }
 
+/* ==========================================================================
+   HIGH VALUE TARGET (HVT) DOSSIER & B&W SURVEILLANCE PHOTO FRAME
+   ========================================================================== */
+.dossier-item.is-hvt {
+  border-left: 3px solid var(--crimson-hi);
+}
+.di-code {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.di-target-pill {
+  padding: 1px 6px;
+  background: var(--crimson);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  flex-shrink: 0;
+}
+
+.dv-header-target {
+  border-bottom: 1px solid var(--crimson-hi);
+  background: linear-gradient(90deg, rgba(207, 67, 58, 0.08), transparent 65%);
+  padding: 14px 16px 16px;
+  margin: -6px -8px 4px;
+}
+.dv-header-main {
+  flex: 1;
+  min-width: 0;
+}
+.dv-stamp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dv-stamp-row .dv-stamp {
+  margin-bottom: 0;
+}
+.dv-target-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  background: var(--crimson);
+  border: 2px solid #ff7a73;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  box-shadow: 0 0 18px rgba(207, 67, 58, 0.45);
+}
+.dv-native-name {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--bone);
+  opacity: 0.85;
+  margin-top: 3px;
+}
+
+.dv-photo-frame {
+  width: 176px;
+  background: #08090a;
+  border: 1px solid var(--border-amber);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+.dv-photo-frame.is-target-photo {
+  border-color: var(--crimson-hi);
+}
+.dv-photo-inner {
+  position: relative;
+  width: 162px;
+  height: 214px;
+  overflow: hidden;
+  background: #050607;
+  border: 1px solid var(--border-mid);
+}
+.dv-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  filter: grayscale(100%) contrast(1.18) brightness(0.95);
+}
+.dv-photo-reticle {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 191, 77, 0.35);
+  background:
+    linear-gradient(to right, rgba(255, 191, 77, 0.8) 8px, transparent 8px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(to left, rgba(255, 191, 77, 0.8) 8px, transparent 8px) 100% 0 / 100% 1px no-repeat,
+    linear-gradient(to right, rgba(255, 191, 77, 0.8) 8px, transparent 8px) 0 100% / 100% 1px no-repeat,
+    linear-gradient(to left, rgba(255, 191, 77, 0.8) 8px, transparent 8px) 100% 100% / 100% 1px no-repeat;
+}
+.dv-photo-target-tag {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  padding: 2px 7px;
+  background: rgba(186, 40, 34, 0.92);
+  border: 1px solid #ff8b85;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+.dv-photo-frame .dv-portrait-tag {
+  width: 100%;
+  text-align: center;
+  margin-top: 6px;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.dv-hvt-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dv-hvt-meta-grid .dv-kv:first-child {
+  grid-column: span 2;
+}
+
+

@@ -20,13 +20,13 @@ const BOOT_LINES = [
 
 const DISPATCH_PLAINTEXT = `GAMBIT —
 
-MI5 Box 500 remains blind to the Canary Wharf handoff. Maintain radio silence outside Blackthorne circuit.
+MI5 Box 500 remains blind to Alexei Morozov's London transit. Maintain radio silence outside Blackthorne circuit.
 
-1. Confirm Sokolov biometric lock on CAM-02 (Garage Sub-Level B2).
+1. Confirm HVT dossier BT-HVT-001 (MOROZOV) and Sokolov biometric lock on CAM-02 (Garage Sub-Level B2).
 2. Extract and decrypt /mnt/ironclad_vault/ironclad_ledger.enc before 03:30 Zulu.
 3. Cross-reference Hargreaves badge log against Whitehall Annex perimeter.
 
-Authorisation stands under Warrant BT-440. Burn this dispatch immediately upon receipt.
+Authorisation stands under Warrant BT-440-HVT. Burn this dispatch immediately upon receipt.
 
 — CALDWELL // DIRECTORATE`;
 

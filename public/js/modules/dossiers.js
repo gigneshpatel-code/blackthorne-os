@@ -51,9 +51,12 @@ export class DossierVault {
 
     items.forEach((d) => {
       const card = document.createElement('div');
-      card.className = `dossier-item ${d.id === this.activeId ? 'active' : ''}`;
+      card.className = `dossier-item ${d.isTarget ? 'is-hvt' : ''} ${d.id === this.activeId ? 'active' : ''}`;
       card.innerHTML = `
-        <div class="di-code">${d.id} · ${d.code}</div>
+        <div class="di-code">
+          <span>${d.id} · ${d.code}</span>
+          ${d.isTarget ? '<span class="di-target-pill">TARGET</span>' : ''}
+        </div>
         <div class="di-name">${d.title}</div>
         <div class="di-meta">
           <span>${d.status}</span>
@@ -68,6 +71,13 @@ export class DossierVault {
       });
       this.listEl.appendChild(card);
     });
+  }
+
+  selectDossierById(id) {
+    if (!DOSSIERS.some((d) => d.id === id)) return;
+    this.activeId = id;
+    this.renderList(this.searchInput.value.trim().toLowerCase());
+    this.renderViewer();
   }
 
   renderRichSegments(segments, dossierId, prefix) {
@@ -95,7 +105,6 @@ export class DossierVault {
     return `
       <svg viewBox="0 0 100 110" aria-hidden="true">
         <rect x="5" y="5" width="90" height="100" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
-        <!-- Biometric silhouette wireframe -->
         <ellipse cx="50" cy="40" rx="18" ry="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <path d="M20,98 C22,74 34,66 50,66 C66,66 78,74 80,98" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <line x1="36" y1="37" x2="45" y2="37" stroke="currentColor" stroke-width="1.3"/>
@@ -106,50 +115,101 @@ export class DossierVault {
       </svg>`;
   }
 
+  buildPortraitBlock(d) {
+    if (d.photo) {
+      return `
+        <div class="dv-photo-frame ${d.isTarget ? 'is-target-photo' : ''}">
+          <div class="dv-photo-inner">
+            <img src="${d.photo}" alt="${d.title}" class="dv-photo-img" />
+            <div class="dv-photo-reticle" aria-hidden="true"></div>
+            ${d.isTarget ? '<div class="dv-photo-target-tag">TARGET</div>' : ''}
+          </div>
+          <div class="dv-portrait-tag">${d.photoCaption || 'SURVEILLANCE · VERIFIED'}</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="dv-portrait">
+        ${this.buildPortraitSvg(d.portraitSeed)}
+        <div class="dv-portrait-tag">BIO-MATCH · VERIFIED</div>
+      </div>
+    `;
+  }
+
   renderViewer() {
     const d = DOSSIERS.find((x) => x.id === this.activeId) || DOSSIERS[0];
+
+    const hvtExtendedHtml = d.publicRole
+      ? `
+      <div class="dv-hvt-meta-grid">
+        <div class="dv-kv"><div class="dv-kv-label">PUBLIC PROFILE &amp; FORMER SERVICE</div><div class="dv-kv-val">${d.publicRole}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">SANCTIONS &amp; DESIGNATIONS</div><div class="dv-kv-val status-crimson">${d.sanctions}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">TRAVEL DOCUMENTS &amp; ALIASES</div><div class="dv-kv-val">${d.passports}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">UK FINANCIAL &amp; PROPERTY NEXUS</div><div class="dv-kv-val status-amber">${d.ukFootprint}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">BIOMETRIC IDENTIFIERS</div><div class="dv-kv-val">${d.biometrics}</div></div>
+      </div>
+      `
+      : '';
+
+    const associatesHtml = d.associates
+      ? `
+      <div class="dv-section">
+        <h4>KNOWN OPERATIONAL NETWORK &amp; ASSOCIATES</h4>
+        <div class="dv-body-text">
+          ${d.associates.map((a) => `<div style="margin-bottom:4px;color:#d9d4c7;">&#9656; ${a}</div>`).join('')}
+        </div>
+      </div>
+      `
+      : '';
+
     this.viewerEl.innerHTML = `
-      <div class="dv-header">
-        <div>
-          <div class="dv-stamp">${d.classification}</div>
+      <div class="dv-header ${d.isTarget ? 'dv-header-target' : ''}">
+        <div class="dv-header-main">
+          <div class="dv-stamp-row">
+            ${d.isTarget ? '<div class="dv-target-stamp">TARGET</div>' : ''}
+            <div class="dv-stamp">${d.classification}</div>
+          </div>
           <h2 class="dv-title">${d.title}</h2>
+          ${d.nativeName ? `<div class="dv-native-name">${d.nativeName}</div>` : ''}
           <div class="dv-subtitle">FILE REF: ${d.id} // ${d.code} // HANDLER: ${d.handler}</div>
         </div>
-        <div class="dv-portrait">
-          ${this.buildPortraitSvg(d.portraitSeed)}
-          <div class="dv-portrait-tag">BIO-MATCH · VERIFIED</div>
-        </div>
+        ${this.buildPortraitBlock(d)}
       </div>
 
       <div class="dv-kv-grid">
-        <div class="dv-kv"><div class="dv-kv-label">STATUS</div><div class="dv-kv-val status-amber">${d.status}</div></div>
-        <div class="dv-kv"><div class="dv-kv-label">THREAT ASSESSMENT</div><div class="dv-kv-val status-crimson">${d.threat}</div></div>
-        <div class="dv-kv"><div class="dv-kv-label">LAST KNOWN CORRIDOR</div><div class="dv-kv-val">${d.location}</div></div>
-        <div class="dv-kv"><div class="dv-kv-label">DATE OF BIRTH / COMM</div><div class="dv-kv-val">${d.dob}</div></div>
-        <div class="dv-kv"><div class="dv-kv-label">NATIONALITY / ORIGIN</div><div class="dv-kv-val">${d.nationality}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">OPERATIONAL STATUS</div><div class="dv-kv-val status-amber">${d.status}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">THREAT CLASSIFICATION</div><div class="dv-kv-val status-crimson">${d.threat}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">ACTIVE CORRIDOR</div><div class="dv-kv-val">${d.location}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">DATE OF BIRTH / ORIGIN</div><div class="dv-kv-val">${d.dob}</div></div>
+        <div class="dv-kv"><div class="dv-kv-label">NATIONALITY</div><div class="dv-kv-val">${d.nationality}</div></div>
         <div class="dv-kv"><div class="dv-kv-label">COMPARTMENT</div><div class="dv-kv-val">${d.clearance}</div></div>
       </div>
 
+      ${hvtExtendedHtml}
+
       <div class="dv-section">
-        <h4>EXECUTIVE ASSESSMENT (CLICK REDACTED BLOCKS TO DECLASSIFY)</h4>
+        <h4>EXECUTIVE INTELLIGENCE ASSESSMENT (CLICK REDACTED BLOCKS TO DECLASSIFY)</h4>
         <div class="dv-body-text">${this.renderRichSegments(d.summary, d.id, 'sum')}</div>
       </div>
 
       <div class="dv-section">
-        <h4>OPERATIONAL INTELLIGENCE &amp; FINANCIAL TELEMETRY</h4>
+        <h4>FINANCIAL TELEMETRY &amp; COVERT ATTRIBUTION</h4>
         <div class="dv-body-text">${this.renderRichSegments(d.intel, d.id, 'int')}</div>
       </div>
 
+      ${associatesHtml}
+
       <div class="dv-section">
-        <h4>RECENT SIGINT &amp; COMMS INTERCEPTS</h4>
+        <h4>SURVEILLANCE MOVEMENT LOG &amp; SIGINT INTERCEPTS</h4>
         <div class="dv-body-text">
           ${d.intercepts.map((line) => `<div style="margin-bottom:5px;color:#d9d4c7;">${line}</div>`).join('')}
         </div>
       </div>
 
       <div class="dv-actions">
-        <button class="btn-tac btn-primary" id="btn-dv-trace" type="button">TRACE NODE ON SIGINT MAP</button>
+        <button class="btn-tac btn-primary" id="btn-dv-trace" type="button">TRACE TARGET ON SIGINT MAP</button>
         <button class="btn-tac" id="btn-dv-cctv" type="button">OPEN LONDON SURVEILLANCE</button>
+        <button class="btn-tac" id="btn-dv-exfil" type="button">EXFILTRATE TARGET FILES</button>
       </div>
     `;
 
@@ -178,6 +238,13 @@ export class DossierVault {
     document.getElementById('btn-dv-cctv').addEventListener('click', () => {
       audio.keyClick();
       this.app.setWorkspace('surveillance');
+    });
+
+    document.getElementById('btn-dv-exfil').addEventListener('click', () => {
+      audio.hopLock();
+      if (this.app.tacticalFx) {
+        this.app.tacticalFx.openExfil(true);
+      }
     });
   }
 }

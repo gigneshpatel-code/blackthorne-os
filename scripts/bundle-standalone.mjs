@@ -30,7 +30,7 @@ const jsFiles = [
 ];
 
 // Strip ES module import/export syntax so the single-file bundle works identically via file:// or sandboxed preview
-const bundledJs = jsFiles
+let bundledJs = jsFiles
   .map((rel) => {
     const raw = fs.readFileSync(path.join(PUB, rel), 'utf8');
     return `// === ${rel} ===\n` + raw
@@ -38,6 +38,12 @@ const bundledJs = jsFiles
       .replace(/^export\s+(?=(class|const|let|var|function)\s)/gm, '');
   })
   .join('\n\n');
+
+const hvtPhotoPath = path.join(PUB, 'assets', 'hvt-morozov.jpg');
+if (fs.existsSync(hvtPhotoPath)) {
+  const b64 = fs.readFileSync(hvtPhotoPath).toString('base64');
+  bundledJs = bundledJs.replace('./assets/hvt-morozov.jpg', () => `data:image/jpeg;base64,${b64}`);
+}
 
 const standalone = html
   .replace('<link rel="stylesheet" href="./css/blackthorne.css" />', () => `<style>\n${css}\n</style>`)

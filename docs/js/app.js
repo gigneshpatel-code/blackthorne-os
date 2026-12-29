@@ -78,6 +78,15 @@ class BlackthorneOS {
     });
 
     // Quick action dock buttons
+    const btnHvt = document.getElementById('btn-quick-hvt');
+    if (btnHvt) {
+      btnHvt.addEventListener('click', () => {
+        audio.hopLock();
+        this.dossiers.selectDossierById('BT-HVT-001');
+        this.setWorkspace('dossiers');
+      });
+    }
+
     document.getElementById('btn-quick-breach').addEventListener('click', () => {
       this.setWorkspace('intrusion');
       this.intrusion.startBreach();
