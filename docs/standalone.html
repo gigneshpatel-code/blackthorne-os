@@ -2136,12 +2136,12 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
         <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
         <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
         <div class="topbar-controls">
-          <button id="btn-magic-led" class="icon-btn" type="button" title="Movie-Magic Keystroke Assist (F2)">
-            <span class="led" id="magic-led-dot"></span><span>ASSIST</span>
+          <button id="btn-magic-led" class="icon-btn" type="button" title="Automated Payload Macro (F2)">
+            <span class="led" id="magic-led-dot"></span><span>MACRO</span>
           </button>
-          <button id="btn-audio-toggle" class="icon-btn" type="button" title="Toggle Tactical Audio (Alt+S)">AUDIO: OFF</button>
-          <button id="btn-director-help" class="icon-btn" type="button" title="Director Control Sheet (F1)">F1</button>
-          <button id="btn-take-reset" class="icon-btn" type="button" title="Reset Take to Handshake (F9)">&#8634;</button>
+          <button id="btn-audio-toggle" class="icon-btn" type="button" title="Acoustic Feedback (Alt+S)">AUDIO: OFF</button>
+          <button id="btn-director-help" class="icon-btn" type="button" title="Operator Reference (F1)">SYS</button>
+          <button id="btn-take-reset" class="icon-btn" type="button" title="Re-establish Private Circuit (F9)">&#8634;</button>
         </div>
       </div>
     </header>
@@ -2213,7 +2213,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
               <span>BLACKTHORNE EXPLOIT SHELL // TTY-0</span>
             </div>
             <div class="pane-tools">
-              <button class="mini-btn" id="btn-term-script" type="button" title="Run Sample Intrusion Payload">RUN PAYLOAD</button>
+              <button class="mini-btn" id="btn-term-script" type="button" title="Execute Staged Exploit Payload">RUN PAYLOAD</button>
               <button class="mini-btn" id="btn-term-clear" type="button">CLEAR</button>
               <button class="mini-btn pane-expand-btn" data-expand="terminal" type="button" title="Focus Module">&#9723;</button>
             </div>
@@ -2429,41 +2429,41 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
   </div>
 
   <!-- =========================================================
-       DIRECTOR'S FILM-SET CONTROL SHEET OVERLAY (F1)
+       OPERATOR KEYBINDING & COMMAND REFERENCE OVERLAY (F1)
        ========================================================= -->
   <div id="director-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="director-box">
       <div class="panel-head">
-        <span>PRODUCTION / DIRECTOR CONTROL SHEET (NOT VISIBLE ON CAMERA)</span>
+        <span>BLACKTHORNE SOD-OS // OPERATOR KEYBINDING &amp; COMMAND REFERENCE</span>
         <button id="btn-close-director" class="mini-btn" type="button">CLOSE [ESC / F1]</button>
       </div>
       <div class="director-grid">
         <div class="director-col">
-          <h3>FILM-SET HOTKEYS</h3>
+          <h3>TERMINAL KEYBINDINGS</h3>
           <ul class="hotkey-list">
-            <li><kbd>F1</kbd> or <kbd>Alt+D</kbd> — Toggle this Director Control Sheet</li>
-            <li><kbd>F2</kbd> or <kbd>Alt+M</kbd> — Toggle <strong>Movie-Magic Auto-Type</strong> (actor can press any keys during Login or Terminal and realistic credentials/exploits type cleanly!)</li>
-            <li><kbd>F4</kbd> — Trigger dramatic <strong>FLASH Priority Intercept Alert</strong></li>
-            <li><kbd>F8</kbd> — Instant jump straight to OS Desktop (skip handshake/login)</li>
-            <li><kbd>F9</kbd> — <strong>Instant Take Reset</strong> back to Stage 1 Private Connection</li>
-            <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch workspaces cleanly without mouse</li>
-            <li><kbd>Alt+S</kbd> — Toggle subtle synthesized tactical sound effects</li>
-            <li><kbd>Shift+Enter</kbd> on Login — Trigger dramatic <strong>ACCESS DENIED</strong> take</li>
+            <li><kbd>F1</kbd> or <kbd>Alt+D</kbd> — Toggle Operator Reference Manual</li>
+            <li><kbd>F2</kbd> or <kbd>Alt+M</kbd> — Toggle <strong>Staged Payload Macro</strong> (executes queued clearance &amp; exploit inputs per keystroke)</li>
+            <li><kbd>F4</kbd> — Raise <strong>FLASH Counter-Intrusion Interrupt</strong></li>
+            <li><kbd>F8</kbd> — Fast-Mount Desktop Environment (Bypass Handshake)</li>
+            <li><kbd>F9</kbd> — Drop Circuit &amp; Re-initialise Private Uplink</li>
+            <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch Tactical Workspaces</li>
+            <li><kbd>Alt+S</kbd> — Toggle Acoustic Feedback</li>
+            <li><kbd>Shift+Enter</kbd> (Auth Gateway) — Test Clearance Lockout Audit Event</li>
           </ul>
         </div>
         <div class="director-col">
-          <h3>LOGIN &amp; TERMINAL CHEAT SHEET</h3>
+          <h3>GATEWAY &amp; SHELL REFERENCE</h3>
           <p class="dir-note">
-            <strong>Login Screen:</strong> Any Operative ID &amp; Passphrase works (e.g., <code>BT-049-KESTREL</code>). Type <code>DENY</code> or press <kbd>Shift+Enter</kbd> to trigger a realistic Access Denied rejection.
+            <strong>Clearance Gateway:</strong> Standard service identifier format <code>BT-049-KESTREL</code>. Entering <code>DENY</code> or pressing <kbd>Shift+Enter</kbd> triggers a Whitehall audit rejection response.
           </p>
           <p class="dir-note">
-            <strong>Interactive Terminal Commands:</strong><br />
-            <code>help</code>, <code>scan &lt;target&gt;</code>, <code>trace &lt;city&gt;</code>, <code>decrypt</code>,
+            <strong>Exploit Shell Commands:</strong><br />
+            <code>help</code>, <code>scan &lt;target&gt;</code>, <code>trace &lt;node&gt;</code>, <code>decrypt</code>,
             <code>inject</code>, <code>exfil</code>, <code>intercept</code>, <code>dossier</code>,
             <code>cctv</code>, <code>status</code>, <code>alert</code>, <code>purge</code>, <code>clear</code>
           </p>
           <p class="dir-note">
-            <strong>Tip for Filming:</strong> Press <kbd>F11</kbd> in your browser for full-screen kiosk framing with zero browser chrome.
+            <strong>Viewport Lock:</strong> Press <kbd>F11</kbd> to engage full-viewport TEMPEST terminal framing.
           </p>
         </div>
       </div>
@@ -3246,7 +3246,7 @@ class ExploitTerminal {
       { text: 'BLACKTHORNE SOD-OS v4.7.2-MOD (KERNEL 6.11.4-HARDENED-TEMPEST)', cls: 'term-warn' },
       { text: `SESSION AUTH: ${operativeId} // CLEARANCE: ${compartment} // WARRANT BT-440`, cls: 'term-ok' },
       { text: 'ENCRYPTED CIRCUIT: LDN-VAUXHALL -> MENWITH-HILL -> REYKJAVIK -> WHITEHALL-SUB', cls: 'term-dim' },
-      { text: 'Type "help" for tactical command index, or press F2 for Movie-Magic keystroke assist.', cls: 'term-dim' },
+      { text: 'Type "help" for tactical command index. F2 toggles staged payload macro mode.', cls: 'term-dim' },
       { text: '──────────────────────────────────────────────────────────────────────────', cls: 'term-dim' }
     ];
     lines.forEach((l) => this.printLine(l.text, l.cls));
