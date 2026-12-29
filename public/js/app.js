@@ -94,6 +94,8 @@ class BlackthorneOS {
     this.btnAudio.addEventListener('click', () => this.toggleAudio());
     document.getElementById('btn-director-help').addEventListener('click', () => this.toggleDirectorModal());
     document.getElementById('btn-take-reset').addEventListener('click', () => this.resetTake());
+    const btnFs = document.getElementById('btn-fullscreen');
+    if (btnFs) btnFs.addEventListener('click', () => this.toggleFullscreen());
 
     this.btnThreatcon.addEventListener('click', () => {
       audio.keyClick();
@@ -110,58 +112,67 @@ class BlackthorneOS {
     });
     document.getElementById('btn-flash-dismiss').addEventListener('click', () => this.hideFlashAlert());
 
-    // Director sheet close
+    // Operator reference close
     document.getElementById('btn-close-director').addEventListener('click', () => this.toggleDirectorModal(false));
   }
 
   bindFilmSetHotkeys() {
     window.addEventListener('keydown', (e) => {
-      // F1 or Alt+D: Director Control Sheet
-      if (e.key === 'F1' || (e.altKey && e.key.toLowerCase() === 'd')) {
+      const code = e.code;
+
+      // Alt+H: Operator Keybinding & Command Reference
+      if (e.altKey && !e.ctrlKey && code === 'KeyH') {
         e.preventDefault();
         this.toggleDirectorModal();
         return;
       }
 
-      // F2 or Alt+M: Movie-Magic Keystroke Assist Toggle
-      if (e.key === 'F2' || (e.altKey && e.key.toLowerCase() === 'm')) {
+      // Alt+M: Staged Payload Macro Toggle (works on Login & Exploit Terminal)
+      if (e.altKey && !e.ctrlKey && code === 'KeyM') {
         e.preventDefault();
         this.toggleMovieMagic();
         return;
       }
 
-      // F4: Trigger Priority FLASH Intercept Alert
-      if (e.key === 'F4') {
+      // Alt+A: Raise FLASH Counter-Intrusion Interrupt
+      if (e.altKey && !e.ctrlKey && code === 'KeyA') {
         e.preventDefault();
         this.showFlashAlert();
         return;
       }
 
-      // F8: Instant skip to Desktop (useful for filming mid-scene inserts)
-      if (e.key === 'F8') {
+      // Alt+J: Fast-Mount Desktop Environment (Bypass Handshake)
+      if (e.altKey && !e.ctrlKey && code === 'KeyJ') {
         e.preventDefault();
         this.mountDesktop(this.operativeId, this.compartment);
         return;
       }
 
-      // F9: Instant Take Reset back to Stage 1 Private Connection
-      if (e.key === 'F9') {
+      // Alt+R: Drop Circuit & Re-initialise Private Uplink
+      if (e.altKey && !e.ctrlKey && code === 'KeyR') {
         e.preventDefault();
         this.resetTake();
         return;
       }
 
-      // Alt+S: Toggle synthesized tactical audio
-      if (e.altKey && e.key.toLowerCase() === 's') {
+      // Alt+S: Toggle Acoustic Feedback
+      if (e.altKey && !e.ctrlKey && code === 'KeyS') {
         e.preventDefault();
         this.toggleAudio();
         return;
       }
 
-      // Alt+1..6: Quick workspace switching
-      if (e.altKey && e.key >= '1' && e.key <= '6' && this.currentStage === 'desktop') {
+      // Alt+Enter: Toggle Full-Viewport Mode (no F11 required)
+      if (e.altKey && !e.ctrlKey && code === 'Enter') {
         e.preventDefault();
-        const ws = WORKSPACES[Number(e.key) - 1];
+        this.toggleFullscreen();
+        return;
+      }
+
+      // Alt+1..6 (or Ctrl+Alt+1..6): Quick workspace switching
+      if (e.altKey && /^Digit[1-6]$/.test(code) && this.currentStage === 'desktop') {
+        e.preventDefault();
+        const ws = WORKSPACES[Number(code.slice(5)) - 1];
         if (ws) this.setWorkspace(ws);
         return;
       }
@@ -172,6 +183,15 @@ class BlackthorneOS {
         this.toggleDirectorModal(false);
       }
     });
+  }
+
+  toggleFullscreen() {
+    audio.keyClick();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
   }
 
   goToStage(stageName) {
@@ -228,6 +248,8 @@ class BlackthorneOS {
     audio.keyClick();
     this.btnMagic.classList.toggle('active', this.movieMagic);
     this.magicLedDot.classList.toggle('led-amber-on', this.movieMagic);
+    const loginDot = document.getElementById('login-macro-dot');
+    if (loginDot) loginDot.classList.toggle('led-amber-on', this.movieMagic);
   }
 
   toggleAudio() {

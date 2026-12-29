@@ -106,7 +106,7 @@ export class ExploitTerminal {
       { text: 'BLACKTHORNE SOD-OS v4.7.2-MOD (KERNEL 6.11.4-HARDENED-TEMPEST)', cls: 'term-warn' },
       { text: `SESSION AUTH: ${operativeId} // CLEARANCE: ${compartment} // WARRANT BT-440`, cls: 'term-ok' },
       { text: 'ENCRYPTED CIRCUIT: LDN-VAUXHALL -> MENWITH-HILL -> REYKJAVIK -> WHITEHALL-SUB', cls: 'term-dim' },
-      { text: 'Type "help" for tactical command index. F2 toggles staged payload macro mode.', cls: 'term-dim' },
+      { text: 'Type "help" for tactical command index. Alt+M toggles staged payload macro mode.', cls: 'term-dim' },
       { text: '──────────────────────────────────────────────────────────────────────────', cls: 'term-dim' }
     ];
     lines.forEach((l) => this.printLine(l.text, l.cls));

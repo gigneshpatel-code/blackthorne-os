@@ -2090,7 +2090,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
 
           <div class="login-footnote">
             <span>NODE: BT-GW-LDN-09</span>
-            <span>TERMINAL: HARDENED-TTY0</span>
+            <span><span class="led" id="login-macro-dot" style="margin-right:5px;vertical-align:middle;"></span>TERMINAL: HARDENED-TTY0</span>
             <span>AUDIT: ACTIVE</span>
           </div>
         </div>
@@ -2136,12 +2136,13 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
         <button id="btn-threatcon" class="topbar-pill pill-amber" type="button" title="Toggle Threatcon State">THREATCON: AMBER</button>
         <div class="zulu-clock" id="desktop-zulu">00:00:00.0 Z</div>
         <div class="topbar-controls">
-          <button id="btn-magic-led" class="icon-btn" type="button" title="Automated Payload Macro (F2)">
+          <button id="btn-magic-led" class="icon-btn" type="button" title="Automated Payload Macro (Alt+M)">
             <span class="led" id="magic-led-dot"></span><span>MACRO</span>
           </button>
           <button id="btn-audio-toggle" class="icon-btn" type="button" title="Acoustic Feedback (Alt+S)">AUDIO: OFF</button>
-          <button id="btn-director-help" class="icon-btn" type="button" title="Operator Reference (F1)">SYS</button>
-          <button id="btn-take-reset" class="icon-btn" type="button" title="Re-establish Private Circuit (F9)">&#8634;</button>
+          <button id="btn-director-help" class="icon-btn" type="button" title="Operator Reference (Alt+H)">SYS</button>
+          <button id="btn-fullscreen" class="icon-btn" type="button" title="Full-Viewport Mode (Alt+Enter)">&#x26F6;</button>
+          <button id="btn-take-reset" class="icon-btn" type="button" title="Re-establish Private Circuit (Alt+R)">&#8634;</button>
         </div>
       </div>
     </header>
@@ -2429,23 +2430,24 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
   </div>
 
   <!-- =========================================================
-       OPERATOR KEYBINDING & COMMAND REFERENCE OVERLAY (F1)
+       OPERATOR KEYBINDING & COMMAND REFERENCE OVERLAY (Alt+H)
        ========================================================= -->
   <div id="director-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="director-box">
       <div class="panel-head">
         <span>BLACKTHORNE SOD-OS // OPERATOR KEYBINDING &amp; COMMAND REFERENCE</span>
-        <button id="btn-close-director" class="mini-btn" type="button">CLOSE [ESC / F1]</button>
+        <button id="btn-close-director" class="mini-btn" type="button">CLOSE [ESC / ALT+H]</button>
       </div>
       <div class="director-grid">
         <div class="director-col">
           <h3>TERMINAL KEYBINDINGS</h3>
           <ul class="hotkey-list">
-            <li><kbd>F1</kbd> or <kbd>Alt+D</kbd> — Toggle Operator Reference Manual</li>
-            <li><kbd>F2</kbd> or <kbd>Alt+M</kbd> — Toggle <strong>Staged Payload Macro</strong> (executes queued clearance &amp; exploit inputs per keystroke)</li>
-            <li><kbd>F4</kbd> — Raise <strong>FLASH Counter-Intrusion Interrupt</strong></li>
-            <li><kbd>F8</kbd> — Fast-Mount Desktop Environment (Bypass Handshake)</li>
-            <li><kbd>F9</kbd> — Drop Circuit &amp; Re-initialise Private Uplink</li>
+            <li><kbd>Alt+H</kbd> — Toggle Operator Reference Manual</li>
+            <li><kbd>Alt+M</kbd> — Toggle <strong>Staged Payload Macro</strong> (executes queued clearance &amp; exploit inputs per keystroke)</li>
+            <li><kbd>Alt+A</kbd> — Raise <strong>FLASH Counter-Intrusion Interrupt</strong></li>
+            <li><kbd>Alt+J</kbd> — Fast-Mount Desktop Environment (Bypass Handshake)</li>
+            <li><kbd>Alt+R</kbd> — Drop Circuit &amp; Re-initialise Private Uplink</li>
+            <li><kbd>Alt+Enter</kbd> — Toggle Full-Viewport Display Mode</li>
             <li><kbd>Alt+1</kbd> … <kbd>Alt+6</kbd> — Switch Tactical Workspaces</li>
             <li><kbd>Alt+S</kbd> — Toggle Acoustic Feedback</li>
             <li><kbd>Shift+Enter</kbd> (Auth Gateway) — Test Clearance Lockout Audit Event</li>
@@ -2463,7 +2465,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
             <code>cctv</code>, <code>status</code>, <code>alert</code>, <code>purge</code>, <code>clear</code>
           </p>
           <p class="dir-note">
-            <strong>Viewport Lock:</strong> Press <kbd>F11</kbd> to engage full-viewport TEMPEST terminal framing.
+            <strong>Viewport Lock:</strong> Press <kbd>Alt+Enter</kbd> or click <strong>&#x26F6;</strong> in the top bar to engage full-viewport TEMPEST terminal framing.
           </p>
         </div>
       </div>
@@ -3242,7 +3244,7 @@ class ExploitTerminal {
       { text: 'BLACKTHORNE SOD-OS v4.7.2-MOD (KERNEL 6.11.4-HARDENED-TEMPEST)', cls: 'term-warn' },
       { text: `SESSION AUTH: ${operativeId} // CLEARANCE: ${compartment} // WARRANT BT-440`, cls: 'term-ok' },
       { text: 'ENCRYPTED CIRCUIT: LDN-VAUXHALL -> MENWITH-HILL -> REYKJAVIK -> WHITEHALL-SUB', cls: 'term-dim' },
-      { text: 'Type "help" for tactical command index. F2 toggles staged payload macro mode.', cls: 'term-dim' },
+      { text: 'Type "help" for tactical command index. Alt+M toggles staged payload macro mode.', cls: 'term-dim' },
       { text: '──────────────────────────────────────────────────────────────────────────', cls: 'term-dim' }
     ];
     lines.forEach((l) => this.printLine(l.text, l.cls));
@@ -4587,6 +4589,8 @@ class BlackthorneOS {
     this.btnAudio.addEventListener('click', () => this.toggleAudio());
     document.getElementById('btn-director-help').addEventListener('click', () => this.toggleDirectorModal());
     document.getElementById('btn-take-reset').addEventListener('click', () => this.resetTake());
+    const btnFs = document.getElementById('btn-fullscreen');
+    if (btnFs) btnFs.addEventListener('click', () => this.toggleFullscreen());
 
     this.btnThreatcon.addEventListener('click', () => {
       audio.keyClick();
@@ -4603,58 +4607,67 @@ class BlackthorneOS {
     });
     document.getElementById('btn-flash-dismiss').addEventListener('click', () => this.hideFlashAlert());
 
-    // Director sheet close
+    // Operator reference close
     document.getElementById('btn-close-director').addEventListener('click', () => this.toggleDirectorModal(false));
   }
 
   bindFilmSetHotkeys() {
     window.addEventListener('keydown', (e) => {
-      // F1 or Alt+D: Director Control Sheet
-      if (e.key === 'F1' || (e.altKey && e.key.toLowerCase() === 'd')) {
+      const code = e.code;
+
+      // Alt+H: Operator Keybinding & Command Reference
+      if (e.altKey && !e.ctrlKey && code === 'KeyH') {
         e.preventDefault();
         this.toggleDirectorModal();
         return;
       }
 
-      // F2 or Alt+M: Movie-Magic Keystroke Assist Toggle
-      if (e.key === 'F2' || (e.altKey && e.key.toLowerCase() === 'm')) {
+      // Alt+M: Staged Payload Macro Toggle (works on Login & Exploit Terminal)
+      if (e.altKey && !e.ctrlKey && code === 'KeyM') {
         e.preventDefault();
         this.toggleMovieMagic();
         return;
       }
 
-      // F4: Trigger Priority FLASH Intercept Alert
-      if (e.key === 'F4') {
+      // Alt+A: Raise FLASH Counter-Intrusion Interrupt
+      if (e.altKey && !e.ctrlKey && code === 'KeyA') {
         e.preventDefault();
         this.showFlashAlert();
         return;
       }
 
-      // F8: Instant skip to Desktop (useful for filming mid-scene inserts)
-      if (e.key === 'F8') {
+      // Alt+J: Fast-Mount Desktop Environment (Bypass Handshake)
+      if (e.altKey && !e.ctrlKey && code === 'KeyJ') {
         e.preventDefault();
         this.mountDesktop(this.operativeId, this.compartment);
         return;
       }
 
-      // F9: Instant Take Reset back to Stage 1 Private Connection
-      if (e.key === 'F9') {
+      // Alt+R: Drop Circuit & Re-initialise Private Uplink
+      if (e.altKey && !e.ctrlKey && code === 'KeyR') {
         e.preventDefault();
         this.resetTake();
         return;
       }
 
-      // Alt+S: Toggle synthesized tactical audio
-      if (e.altKey && e.key.toLowerCase() === 's') {
+      // Alt+S: Toggle Acoustic Feedback
+      if (e.altKey && !e.ctrlKey && code === 'KeyS') {
         e.preventDefault();
         this.toggleAudio();
         return;
       }
 
-      // Alt+1..6: Quick workspace switching
-      if (e.altKey && e.key >= '1' && e.key <= '6' && this.currentStage === 'desktop') {
+      // Alt+Enter: Toggle Full-Viewport Mode (no F11 required)
+      if (e.altKey && !e.ctrlKey && code === 'Enter') {
         e.preventDefault();
-        const ws = WORKSPACES[Number(e.key) - 1];
+        this.toggleFullscreen();
+        return;
+      }
+
+      // Alt+1..6 (or Ctrl+Alt+1..6): Quick workspace switching
+      if (e.altKey && /^Digit[1-6]$/.test(code) && this.currentStage === 'desktop') {
+        e.preventDefault();
+        const ws = WORKSPACES[Number(code.slice(5)) - 1];
         if (ws) this.setWorkspace(ws);
         return;
       }
@@ -4665,6 +4678,15 @@ class BlackthorneOS {
         this.toggleDirectorModal(false);
       }
     });
+  }
+
+  toggleFullscreen() {
+    audio.keyClick();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
   }
 
   goToStage(stageName) {
@@ -4721,6 +4743,8 @@ class BlackthorneOS {
     audio.keyClick();
     this.btnMagic.classList.toggle('active', this.movieMagic);
     this.magicLedDot.classList.toggle('led-amber-on', this.movieMagic);
+    const loginDot = document.getElementById('login-macro-dot');
+    if (loginDot) loginDot.classList.toggle('led-amber-on', this.movieMagic);
   }
 
   toggleAudio() {

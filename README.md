@@ -18,17 +18,19 @@ Once GitHub Pages finishes publishing, open directly in any browser and press **
    - **05 Classified Intel Vault** — Searchable `UK EYES ONLY` dossiers with clickable `[REDACTED]` blocks
    - **06 Optics & Comms** — 4-camera London CCTV grid (`AMBER-NV` / `FLIR` / `RAW-BW`) + live voice intercept waveform and noise-filter transcript
 
-## Film-Set Hotkeys
-| Hotkey | Function |
+## Keybindings (No Function Keys Required)
+| Shortcut | Function |
 | :--- | :--- |
-| `F1` / `Alt+D` | Toggle Director Control Sheet |
-| `F2` / `Alt+M` | Toggle **Movie-Magic Auto-Type** (actor can mash any keys on Login or Terminal to type scripted credentials/exploits cleanly) |
-| `F4` | Trigger **FLASH Priority Intercept Alert** |
-| `F8` | Jump straight to OS Desktop |
-| `F9` | **Instant Take Reset** back to Stage 1 Private Connection |
-| `Alt+1` – `Alt+6` | Switch workspaces without mouse |
-| `Alt+S` | Toggle synthesized Web Audio tactical sound effects (off by default) |
-| `Shift+Enter` (on Login) | Trigger dramatic **ACCESS DENIED** take |
+| `Alt + H` | Toggle Operator Reference Manual (`SYS`) |
+| `Alt + M` | Toggle **Staged Payload Macro** (auto-types `Gambit` / `Maddie07!!` on Login and exploit commands in Terminal per keystroke) |
+| `Alt + A` | Raise **FLASH Counter-Intrusion Interrupt** |
+| `Alt + J` | Fast-Mount Desktop Environment (Jump straight to OS Desktop) |
+| `Alt + R` | Drop Circuit & Re-initialise Private Uplink (Reset to Stage 1) |
+| `Alt + Enter` | Toggle Full-Viewport Display Mode |
+| `Alt + 1` – `Alt + 6` | Switch Tactical Workspaces without mouse |
+| `Alt + S` | Toggle Acoustic Feedback (off by default) |
+| `Shift + Enter` (Login) | Trigger Clearance Lockout Audit Rejection |
+| `Esc` | Dismiss Overlays |
 
 ## Run Locally
 ```bash
