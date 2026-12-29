@@ -25,9 +25,9 @@ export class UplinkAndLoginController {
     this.bioScanning = false;
     this.uplinkDone = false;
 
-    // Movie-Magic auto-fill state for Login
-    this.magicTargetId = 'BT-049-KESTREL';
-    this.magicTargetPass = 'IRONCLAD-WHITEHALL-440';
+    // Staged macro auto-fill state for Login
+    this.magicTargetId = 'Gambit';
+    this.magicTargetPass = 'Maddie07!!';
     this.magicIdIdx = 0;
     this.magicPassIdx = 0;
 
@@ -71,13 +71,13 @@ export class UplinkAndLoginController {
       this.app.resetTake();
     });
 
-    // Movie-Magic keystroke interception on Login inputs
+    // Staged macro keystroke interception on Login inputs
     this.inputId.addEventListener('keydown', (e) => {
       if (this.app.movieMagic && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         audio.keyClick();
         if (this.magicIdIdx < this.magicTargetId.length) {
-          this.magicIdIdx = Math.min(this.magicTargetId.length, this.magicIdIdx + 2);
+          this.magicIdIdx++;
           this.inputId.value = this.magicTargetId.slice(0, this.magicIdIdx);
         } else {
           this.inputPass.focus();
@@ -97,7 +97,7 @@ export class UplinkAndLoginController {
         e.preventDefault();
         audio.keyClick();
         if (this.magicPassIdx < this.magicTargetPass.length) {
-          this.magicPassIdx = Math.min(this.magicTargetPass.length, this.magicPassIdx + 2);
+          this.magicPassIdx++;
           this.inputPass.value = this.magicTargetPass.slice(0, this.magicPassIdx);
         }
       } else if (e.key.length === 1) {
@@ -109,19 +109,15 @@ export class UplinkAndLoginController {
       e.preventDefault();
       if (this.bioScanning) return;
 
-      const opId = this.inputId.value.trim().toUpperCase();
-      const pass = this.inputPass.value.trim();
+      const opId = this.inputId.value.trim();
+      const pass = this.inputPass.value;
 
-      if (opId === 'DENY' || pass.toUpperCase() === 'DENY') {
+      if (opId.toLowerCase() !== 'gambit' || pass !== 'Maddie07!!') {
         this.triggerDenied();
         return;
       }
 
-      const effectiveId = opId || 'BT-049-KESTREL';
-      if (!opId) this.inputId.value = effectiveId;
-      if (!pass) this.inputPass.value = '••••••••••••';
-
-      this.runBiometricVerification(effectiveId, this.selectComp.value);
+      this.runBiometricVerification('GAMBIT', this.selectComp.value);
     });
   }
 

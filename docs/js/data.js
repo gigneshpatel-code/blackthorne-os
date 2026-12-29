@@ -123,7 +123,7 @@ export const DOSSIERS = [
     nodeId: 'ZRH',
     dob: '29 JUL 1986',
     nationality: 'UNITED KINGDOM / SWISS RESIDENT',
-    handler: 'BT-049-KESTREL',
+    handler: 'GAMBIT (BLACKTHORNE)',
     threat: 'FRIENDLY ASSET — PROTECT',
     portraitSeed: 'vance',
     summary: [

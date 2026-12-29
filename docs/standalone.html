@@ -2030,7 +2030,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
                   id="input-operative-id"
                   name="operativeId"
                   type="text"
-                  placeholder="BT-049-KESTREL"
+                  placeholder="OPERATIVE ID"
                   autocomplete="off"
                 />
               </div>
@@ -2115,7 +2115,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
           <span class="os-brand-ver">SOD-OS 4.7.2</span>
         </div>
         <span class="topbar-pill pill-crimson">TOP SECRET // STRAP 3</span>
-        <span class="topbar-operator" id="topbar-operator">OP: BT-049-KESTREL</span>
+        <span class="topbar-operator" id="topbar-operator">OP: GAMBIT</span>
       </div>
 
       <div class="topbar-center">
@@ -2221,7 +2221,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
           <div class="pane-content terminal-layout">
             <div class="terminal-output" id="terminal-output" tabindex="0"></div>
             <div class="terminal-input-row">
-              <span class="term-prompt" id="term-prompt">kestrel@blackthorne:~/ops#</span>
+              <span class="term-prompt" id="term-prompt">gambit@blackthorne:~/ops#</span>
               <input
                 type="text"
                 id="terminal-input"
@@ -2454,7 +2454,7 @@ input, textarea, select, pre, .terminal-output, .dossier-viewer {
         <div class="director-col">
           <h3>GATEWAY &amp; SHELL REFERENCE</h3>
           <p class="dir-note">
-            <strong>Clearance Gateway:</strong> Standard service identifier format <code>BT-049-KESTREL</code>. Entering <code>DENY</code> or pressing <kbd>Shift+Enter</kbd> triggers a Whitehall audit rejection response.
+            <strong>Clearance Gateway:</strong> Authorised operative identifier and cipher passphrase required. Invalid credentials or pressing <kbd>Shift+Enter</kbd> triggers a Whitehall audit rejection response.
           </p>
           <p class="dir-note">
             <strong>Exploit Shell Commands:</strong><br />
@@ -2690,7 +2690,7 @@ const DOSSIERS = [
     nodeId: 'ZRH',
     dob: '29 JUL 1986',
     nationality: 'UNITED KINGDOM / SWISS RESIDENT',
-    handler: 'BT-049-KESTREL',
+    handler: 'GAMBIT (BLACKTHORNE)',
     threat: 'FRIENDLY ASSET — PROTECT',
     portraitSeed: 'vance',
     summary: [
@@ -2783,9 +2783,9 @@ class UplinkAndLoginController {
     this.bioScanning = false;
     this.uplinkDone = false;
 
-    // Movie-Magic auto-fill state for Login
-    this.magicTargetId = 'BT-049-KESTREL';
-    this.magicTargetPass = 'IRONCLAD-WHITEHALL-440';
+    // Staged macro auto-fill state for Login
+    this.magicTargetId = 'Gambit';
+    this.magicTargetPass = 'Maddie07!!';
     this.magicIdIdx = 0;
     this.magicPassIdx = 0;
 
@@ -2829,13 +2829,13 @@ class UplinkAndLoginController {
       this.app.resetTake();
     });
 
-    // Movie-Magic keystroke interception on Login inputs
+    // Staged macro keystroke interception on Login inputs
     this.inputId.addEventListener('keydown', (e) => {
       if (this.app.movieMagic && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         audio.keyClick();
         if (this.magicIdIdx < this.magicTargetId.length) {
-          this.magicIdIdx = Math.min(this.magicTargetId.length, this.magicIdIdx + 2);
+          this.magicIdIdx++;
           this.inputId.value = this.magicTargetId.slice(0, this.magicIdIdx);
         } else {
           this.inputPass.focus();
@@ -2855,7 +2855,7 @@ class UplinkAndLoginController {
         e.preventDefault();
         audio.keyClick();
         if (this.magicPassIdx < this.magicTargetPass.length) {
-          this.magicPassIdx = Math.min(this.magicTargetPass.length, this.magicPassIdx + 2);
+          this.magicPassIdx++;
           this.inputPass.value = this.magicTargetPass.slice(0, this.magicPassIdx);
         }
       } else if (e.key.length === 1) {
@@ -2867,19 +2867,15 @@ class UplinkAndLoginController {
       e.preventDefault();
       if (this.bioScanning) return;
 
-      const opId = this.inputId.value.trim().toUpperCase();
-      const pass = this.inputPass.value.trim();
+      const opId = this.inputId.value.trim();
+      const pass = this.inputPass.value;
 
-      if (opId === 'DENY' || pass.toUpperCase() === 'DENY') {
+      if (opId.toLowerCase() !== 'gambit' || pass !== 'Maddie07!!') {
         this.triggerDenied();
         return;
       }
 
-      const effectiveId = opId || 'BT-049-KESTREL';
-      if (!opId) this.inputId.value = effectiveId;
-      if (!pass) this.inputPass.value = '••••••••••••';
-
-      this.runBiometricVerification(effectiveId, this.selectComp.value);
+      this.runBiometricVerification('GAMBIT', this.selectComp.value);
     });
   }
 
@@ -3238,7 +3234,7 @@ class ExploitTerminal {
   }
 
   initBanner(operativeId, compartment) {
-    const shortName = operativeId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'kestrel';
+    const shortName = operativeId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'gambit';
     this.promptEl.textContent = `${shortName}@blackthorne:~/ops#`;
     this.outputEl.innerHTML = '';
 
@@ -4514,7 +4510,7 @@ class BlackthorneOS {
   constructor() {
     this.currentStage = 'uplink';
     this.currentWorkspace = 'command';
-    this.operativeId = 'BT-049-KESTREL';
+    this.operativeId = 'GAMBIT';
     this.compartment = 'OMEGA-4';
     this.movieMagic = false;
     this.threatRed = false;
@@ -4690,7 +4686,7 @@ class BlackthorneOS {
   }
 
   mountDesktop(operativeId, compartment) {
-    this.operativeId = operativeId || 'BT-049-KESTREL';
+    this.operativeId = operativeId || 'GAMBIT';
     this.compartment = compartment || 'OMEGA-4';
     document.getElementById('topbar-operator').textContent = `OP: ${this.operativeId}`;
     this.terminal.initBanner(this.operativeId, this.compartment);

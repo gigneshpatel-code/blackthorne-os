@@ -17,7 +17,7 @@ class BlackthorneOS {
   constructor() {
     this.currentStage = 'uplink';
     this.currentWorkspace = 'command';
-    this.operativeId = 'BT-049-KESTREL';
+    this.operativeId = 'GAMBIT';
     this.compartment = 'OMEGA-4';
     this.movieMagic = false;
     this.threatRed = false;
@@ -193,7 +193,7 @@ class BlackthorneOS {
   }
 
   mountDesktop(operativeId, compartment) {
-    this.operativeId = operativeId || 'BT-049-KESTREL';
+    this.operativeId = operativeId || 'GAMBIT';
     this.compartment = compartment || 'OMEGA-4';
     document.getElementById('topbar-operator').textContent = `OP: ${this.operativeId}`;
     this.terminal.initBanner(this.operativeId, this.compartment);

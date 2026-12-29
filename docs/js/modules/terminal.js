@@ -98,7 +98,7 @@ export class ExploitTerminal {
   }
 
   initBanner(operativeId, compartment) {
-    const shortName = operativeId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'kestrel';
+    const shortName = operativeId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'gambit';
     this.promptEl.textContent = `${shortName}@blackthorne:~/ops#`;
     this.outputEl.innerHTML = '';
 
